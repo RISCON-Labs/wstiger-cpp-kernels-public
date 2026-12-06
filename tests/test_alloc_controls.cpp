@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// Allocation-failure negative controls for riscon-cpp-kernels (Core 21 PackedColumn copy
+// Allocation-failure negative controls for wstiger-cpp-kernels (Core 21 PackedColumn copy
 // assignment and Core 24 Ldl::factor()). Kept in a dedicated non-sanitizer executable so global
 // operator new/delete replacements never conflict with Linux Clang/GCC ASan or TSan runtimes.
 
@@ -254,9 +254,9 @@ int main() {
   const long injected = injected1 + injected2 + injected3;
 
   if (g_fail) {
-    std::printf("riscon-cpp-kernels alloc controls: %d failures\n", g_fail);
+    std::printf("wstiger-cpp-kernels alloc controls: %d failures\n", g_fail);
     return 1;
   }
-  std::printf("riscon-cpp-kernels alloc controls: PASS (injected=%ld bad_alloc points verified)\n", injected);
+  std::printf("wstiger-cpp-kernels alloc controls: PASS (injected=%ld bad_alloc points verified)\n", injected);
   return 0;
 }

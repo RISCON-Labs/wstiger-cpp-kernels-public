@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// Negative controls and refutation suite for riscon-cpp-kernels (Cores 21, 22, 24).
+// Negative controls and refutation suite for wstiger-cpp-kernels (Cores 21, 22, 24).
 // Verifies bit-packing corruption and bit-width bounds, inverted/empty/decoded-empty
 // (with zone-map ScanStats) and positive interior/tail-only bounds against input-derived
 // block counts, checked uint64_t sum accumulation, stale/rewound/cleared and
@@ -9909,9 +9909,9 @@ int main() {
   nc03b_no_active_tape_and_active_tape_destruction();
   nc04_sparse_and_qp_refutations();
   if (g_fail) {
-    std::printf("riscon-cpp-kernels negative controls: %d failures\n", g_fail);
+    std::printf("wstiger-cpp-kernels negative controls: %d failures\n", g_fail);
     return 1;
   }
-  std::printf("riscon-cpp-kernels negative controls: ALL 5/5 negative-control suites (NC-01, NC-02, NC-03, NC-03b, NC-04) PASS\n");
+  std::printf("wstiger-cpp-kernels negative controls: ALL 5/5 negative-control suites (NC-01, NC-02, NC-03, NC-03b, NC-04) PASS\n");
   return 0;
 }

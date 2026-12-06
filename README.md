@@ -1,9 +1,9 @@
-# riscon-cpp-kernels
+# wstiger-cpp-kernels
 
-[![riscon-cpp-kernels CI](https://github.com/RISCON-Labs/riscon-cpp-kernels/actions/workflows/ci.yml/badge.svg)](https://github.com/RISCON-Labs/riscon-cpp-kernels/actions/workflows/ci.yml)
+[![wstiger-cpp-kernels CI](https://github.com/RISCON-Labs/wstiger-cpp-kernels-public/actions/workflows/ci.yml/badge.svg)](https://github.com/RISCON-Labs/wstiger-cpp-kernels-public/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-**Three numerical and data kernels in header-only C++20, with no dependencies, each shipped with the tests that try to break it.** They come from the quantitative finance work at [RISCON Labs](https://risconlabs.com/overview), a lab built around one premise: one human audits the output of advanced AI systems. A kernel that such an audit relies on has to give the same answer on every machine and has to refuse bad input instead of returning a number.
+**Three quantitative finance numerical and data kernels in header-only C++20, with no dependencies, each shipped with the tests that try to break it.** Developed as **wstiger-cpp-kernels** (formerly `riscon-cpp-kernels`) for the WSTiger financial research group at [RISCON Labs](https://risconlabs.com/overview), a lab built around one premise: one human audits the output of advanced AI systems. A kernel that such an audit relies on has to give the same answer on every machine and has to refuse bad input instead of returning a number.
 
 | Core | What it does | Measured on an Apple M2 Max, portable Release build |
 |---|---|---|
@@ -14,7 +14,7 @@
 **How it is checked.** The headers are about 8,700 lines. The tests are about 11,200 lines, of which 9,917 are negative controls: flipped bits, wrapped sizes, non-finite inputs, injected allocation failures and stale handles, each of which must be rejected. Hosted CI builds and tests on Ubuntu 24.04 with GCC and with Clang and on macOS arm64, in Release, under ASan and UBSan, and under ThreadSanitizer, and checks that every public header compiles on its own. The Monte Carlo and sparse-solver headers refuse to build with `-ffast-math`.
 
 ```bash
-git clone https://github.com/RISCON-Labs/riscon-cpp-kernels.git && cd riscon-cpp-kernels
+git clone https://github.com/RISCON-Labs/wstiger-cpp-kernels-public.git && cd wstiger-cpp-kernels-public
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 4 && ctest --test-dir build --output-on-failure
 ```
 
@@ -29,8 +29,8 @@ Independent, zero-dependency C++20 header-only implementations of high-throughpu
 After acquiring a local checkout (e.g., via `git clone` or archive download), building and verifying require **zero** external libraries, zero network access, and zero API keys—only a C++20 toolchain with `<numbers>`, `<barrier>`, `<span>`, concepts, and platform threading support (verified in hosted CI on `ubuntu-24.04` with GCC and with Clang and on `macos-15` with AppleClang, per `.github/workflows/ci.yml`; also verified locally on `Apple clang version 21.0.0 (clang-2100.4.1.1)` on macOS arm64), CMake `>= 3.20`, and a build tool for the selected CMake generator (such as Make or Ninja).
 
 ```bash
-git clone https://github.com/RISCON-Labs/riscon-cpp-kernels.git
-cd riscon-cpp-kernels
+git clone https://github.com/RISCON-Labs/wstiger-cpp-kernels-public.git
+cd wstiger-cpp-kernels-public
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 4 && ctest --test-dir build --output-on-failure
 cmake -S . -B build-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQC_SANITIZE=ON && cmake --build build-san --parallel 4 && \
   UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1 ctest --test-dir build-san --output-on-failure
@@ -100,6 +100,6 @@ Raw reference outputs on Apple M2 Max are archived under [`docs/`](docs/).
 
 ## License
 
-Dual-licensed under either of [MIT License](LICENSE-MIT) or [Apache License, Version 2.0](LICENSE-APACHE) at your option (`Copyright (c) 2026 RISCON Co., Ltd. and riscon-cpp-kernels Contributors`).
+Dual-licensed under either of [MIT License](LICENSE-MIT) or [Apache License, Version 2.0](LICENSE-APACHE) at your option (`Copyright (c) 2026 RISCON Co., Ltd. and wstiger-cpp-kernels Contributors`).
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this repository shall be dual-licensed as above, without any additional terms or conditions.
