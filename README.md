@@ -87,6 +87,14 @@ cmake -S . -B build-native -DCMAKE_BUILD_TYPE=Release -DQC_NATIVE=ON && cmake --
 
 Raw reference outputs on Apple M2 Max are archived under [`docs/`](docs/).
 
+## Core 24 QP v6.12 Scorecard & Independent KKT Verifier
+
+The public `core24_sparse/` headers in this repository ship the MIT/Apache-2.0 sparse LDLᵀ and ADMM baseline. The private proximal Mehrotra IPM engine (**Core 24 QP v6.12**, archived in `RISCON-Labs/quant-cores` at tag `core24-v6.12-sota-met`) is **not** published here; instead, [`docs/core24_v612_sota/`](docs/core24_v612_sota/README.md) publishes its independent verification and grading package:
+
+- **30/30-cell sealed single-shot scorecard (`S-20261216-5373 HIT`):** Post-seal unseen `osqp_benchmarks` Set 1 (`S = 597145426`, 105 QPs) across two single-threaded CPU architectures (Linux x86-64 EPYC 9V74 and Linux ARM64 Graviton2; T4G GPU idle) × 3 accuracies (`1e-3`, `1e-6`, `1e-9`) × 5 pinned PyPI comparators (`PIQP 0.8.1` 1.52×–1.88×, `Clarabel 0.11.1` 4.01×–13.68×, `ProxQP 0.8.4` 168.9×–253.2×, `HiGHS 1.16.1` 369.5×–23,111×, `OSQP 1.1.3` 66.1×–457.1×), with `5,670/5,670` solves, `false_solved = 0`, `raw_false_solved = 0`, and `315/315` cross-architecture 0-ULP bit-identity.
+- **Independent verification artifacts:** Zero-dependency C11 Sterbenz-Neumaier double-double KKT verifier (`qp_kkt_verify.h/.c`), Python reference KKT verifier (`qp_io_and_verify.py`), 6-proof CBMC bounded model-checking harness (`harness_qp_kkt_verify.c`), pre-locked spec (`LOCK-v612.md`), and two independent grading scripts agreeing to 6 decimal places across all 30 cells (`./docs/core24_v612_sota/verify_local.sh`).
+- **Scope boundary:** Results apply strictly to the post-seal `osqp_benchmarks` Set 1 suite (CPU-only) and do not claim superiority over PIQP on `Maros-Mészáros 138` at `1e-9`.
+
 ## Known Limits
 
 - GCC, Clang (non-MSVC frontend), and AppleClang are the supported toolchains (Core 21 uses GCC/Clang `vector_size` extensions compiled to NEON on `arm64` and SSE2 on baseline `x86_64`, with actual `x86_64` encodings depending on target flags and `-DQC_NATIVE=ON` opting into host-CPU tuning; standalone CMake test/benchmark builds fail closed on unsupported compilers); MSVC and `clang-cl` (MSVC frontend) are not targeted.
