@@ -42,12 +42,12 @@ Measured on `2026-11-27` with the portable Release build (`-DCMAKE_BUILD_TYPE=Re
 | Price random walk | | count+sum, 0.258% (173,384 hits) | 1.41 | 4.99 (autovec) | 233.29 |
 | Price random walk | | filter, 8.315% (5,579,983 hits) | 1.88 | 12.25 | 197.57 |
 | Price random walk | | count+sum, 8.315% (5,579,983 hits) | 1.42 | 5.02 (autovec) | 53.00 |
-| Price random walk | | count+sum, 8.315%, 12 threads | — | 12.15 (autovec) | 75.98 |
+| Price random walk | | count+sum, 8.315%, 12 threads | - | 12.15 (autovec) | 75.98 |
 | Uniform 12-bit | 109.6 MB (2.45x) | filter, 50.009% (33.56M hits) | 0.29 | 12.56 | 7.80 |
-| Uniform 12-bit | | count+sum, 50.009%, 12 threads | — | 25.51 (autovec) | 38.03 |
+| Uniform 12-bit | | count+sum, 50.009%, 12 threads | - | 25.51 (autovec) | 38.03 |
 | Uniform 32-bit | 277.3 MB (0.97x) | filter, 1.011% (678,449 hits) | 2.11 | 12.45 | 10.64 |
 | Uniform 32-bit | | filter, 49.919% (33.50M hits) | 0.30 | 12.20 | 10.74 |
-| Uniform 32-bit | | count+sum, 49.919%, 12 threads | — | 24.90 (autovec) | 25.53 |
+| Uniform 32-bit | | count+sum, 49.919%, 12 threads | - | 24.90 (autovec) | 25.53 |
 
 How to read this:
 

@@ -1,4 +1,4 @@
-# Core 24: sparse LDLᵀ for QP and interior-point solvers
+# Core 24: sparse LDLT for QP and interior-point solvers
 
 ## What was studied (public material only)
 
@@ -26,8 +26,8 @@ of the code.
 
 As described in the published literature on quasi-definite KKT solvers, three standard ideas apply:
 
-1. **Order for sparsity, not for stability.** A KKT matrix `[P+σI, Aᵀ; A, −diag(1/ρ)]`
-   is quasi-definite, so every symmetric permutation has an LDLᵀ factorization with
+1. **Order for sparsity, not for stability.** A KKT matrix `[P+σI, A^T; A, −diag(1/ρ)]`
+   is quasi-definite, so every symmetric permutation has an LDLT factorization with
    `n` positive and `m` negative pivots. The ordering (AMD) is chosen once from the
    pattern; there is no numerical pivoting at run time.
 2. **Static regularization.** A pivot smaller than `ε` (here 1e-12), or of the wrong
@@ -41,8 +41,8 @@ As described in the published literature on quasi-definite KKT solvers, three st
    regularization on well-posed regularized systems, rejecting non-finite or worsening
    updates (note: `pivot_eps` and `pivot_delta` are absolute thresholds, and `solve()` returns
    the **absolute** infinity-norm residual `‖K x − b‖∞`; callers solving small-magnitude or
-   unscaled systems should gate on `regularized() == 0`—or scale `pivot_eps`/`pivot_delta` to
-   `max|K_ij|`—and normalize the residual against problem scale, and for truly singular or
+   unscaled systems should gate on `regularized() == 0` (or scale `pivot_eps`/`pivot_delta` to
+   `max|K_ij|`) and normalize the residual against problem scale, and for truly singular or
    inconsistent systems no refinement can eliminate the residual).
 
 The constants are tunable in `LdlOptions` / `QpSettings` (in `solve_qp`, `QpSettings::rho` and
@@ -55,7 +55,7 @@ adaptive `rho` updates are clamped internally to `[1e-6, 1e6]`).
   approximate degree bound, supervariables, aggressive absorption, dense rows appended
   last in discovery order, with original degree as the tie-breaker on the non-dense heap).
 - `qc/ldl.hpp`: `analyze` (ordering + etree + 64-bit column counts, deferring numeric
-  factor storage allocation until `factor()`), `factor` (up-looking numeric LDLᵀ, reusable
+  factor storage allocation until `factor()`), `factor` (up-looking numeric LDLT, reusable
   for new values on the same pattern), `solve` with residual-monitored refinement computed
   from the owned permuted matrix `C_`, inertia counts (`positive_pivots()`, `negative_pivots()`).
 - `qc/qp_admm.hpp`: OSQP-style ADMM QP on top of the factorization, with fail-closed input
@@ -74,13 +74,13 @@ Measured on `2026-11-27` with the portable Release build (`-DCMAKE_BUILD_TYPE=Re
 | Portfolio KKT, 2,000 assets × 20 factors | 4,041 | 2.09M | 44,230 | 44,230 | 2.6 + 1.03 ms |
 | Portfolio KKT, 50,000 assets × 100 factors | 100,201 | 1.26B | 5.11M | 5.11M | 310.1 + 256.52 ms |
 
-- Writing the risk model as `xᵀDx + ‖t‖²` with `t = Fᵀx` keeps the KKT matrix sparse.
+- Writing the risk model as `x^TDx + ‖t‖²` with `t = F^Tx` keeps the KKT matrix sparse.
   One factorization of the 4,041×4,041 sparse KKT matrix (2,000 assets × 20 factors) takes
   `1.03 ms` (vs `1,182 ms` for a naive triple-loop dense Cholesky of an asset-count-matched
   synthetic 2,000×2,000 SPD matrix).
 - Setting dense rows (the budget row and factor rows) aside and using original degree as
   the non-dense heap tie-breaker gives `310.1 ms` for full symbolic analysis (including AMD)
-  and `5,105,150` nonzeros in `L` on the 50,000-asset KKT system — matching RCM's
+  and `5,105,150` nonzeros in `L` on the 50,000-asset KKT system, matching RCM's
   measured fill vs `1.26B` nonzeros for natural order.
 
 End-to-end ADMM portfolio QP (long-only, fully invested, per-name cap; AMD + adaptive ρ):
@@ -107,7 +107,9 @@ naive dense Cholesky), `0.35 s` analyze + `0.24 s` factor on 100,201×100,201 KK
 
 - Ruiz equilibration of P and A (reported in the OSQP paper to reduce iteration counts
   substantially), then solution polishing.
-- Supernodal LDLᵀ with dense BLAS-3 blocks (Apple Accelerate / OpenBLAS) for large
+- Supernodal LDLT with dense BLAS-3 blocks (Apple Accelerate / OpenBLAS) for large
   fill, and parallel factorization over the elimination tree.
-- Interior-point driver (Mehrotra predictor–corrector) reusing the same KKT symbolic
+- Interior-point driver (Mehrotra predictor-corrector) reusing the same KKT symbolic
   analysis, as described in the interior-point QP literature.
+
+> **Update (2026-12-17):** Ruiz equilibration, supernodal LDLT, and proximal Mehrotra IPM were implemented in private **Core 24 QP v6.12** (`RISCON-Labs/quant-cores`, tag `core24-v6.12-sota-met`). Its public 30/30 `osqp_benchmarks` scorecard, independent C11/Python KKT verifier, and CBMC 6/6 proofs are archived in [`docs/core24_v612_sota/`](core24_v612_sota/README.md).

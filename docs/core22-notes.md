@@ -25,7 +25,7 @@
   in-the-money, near-tie ATM, or cancellation-recovery path is first encountered; cold
   extreme-observation and taped near-tie recovery paths also allocate per-path scratch vectors
   outside the tape whose footprint scales with the step count `m` and multi-bucket `ExactSum`
-  expansion storage—including `m`-element 12-bucket `ExactSum` suffix/prefix arrays—so neither
+  expansion storage (including `m`-element 12-bucket `ExactSum` suffix/prefix arrays), so neither
   reported tape-byte figure (`peak live logical tape` nor `alloc`) bounds total worker memory). `Tape` is non-copyable and non-movable.
   On the destroying thread, `~Tape()` clears `Tape::active()` if the tape is active and
   nulls the saved previous-tape pointer of every live `UseTape` guard that shadows it
@@ -134,8 +134,8 @@
   `std::overflow_error`. Likewise, if a path's certified payoff interval in `try_direct_unit_diff`
   (enclosing in-window Taylor/product truncation remainders for `|g| < 2^-40`, 106-bit
   double-double `exp` bounds for `|g| >= 2^-40`, and any uncertified below-`-3400`-exponent tail)
-  has finite lower and upper endpoints that round to distinct binary64 values—establishing that
-  the interval crosses a binary64 rounding boundary—`path_payoff` fails closed with
+  has finite lower and upper endpoints that round to distinct binary64 values (establishing that
+  the interval crosses a binary64 rounding boundary), `path_payoff` fails closed with
   `std::overflow_error` (`"mc_asian: payoff rounding could not be certified at a binary64 midpoint"`);
   separately, the shared near-ATM / scaled-rate / extreme-observation moneyness helper
   (`certify_moneyness_sign`, covering `|delta_i| <= 1.0`) classifies exercise into `CertifiedITM`,
@@ -197,8 +197,8 @@ added; the v0 code is not part of this repository, so these timings are historic
 |--------|----------|------------|
 | Price only | 313.5 ms | 45.1 ms |
 | Price + all 505 Greeks, statement tape | 1,047.5 ms (3.3x 1-thread price) | 140.4 ms (3.1x 12-thread price) |
-| Price + all 505 Greeks, operation tape | 1,288.2 ms (4.1x 1-thread price) | — |
-| Bump and revalue (estimated, 506x 1-thread price) | ~158.6 s | — |
+| Price + all 505 Greeks, operation tape | 1,288.2 ms (4.1x 1-thread price) | - |
+| Bump and revalue (estimated, 506x 1-thread price) | ~158.6 s | - |
 
 - Single-thread comparison: all 505 sensitivities take 1,047.5 ms (3.3x single-thread
   price) vs ~158.6 s estimated single-thread one-sided bumping (~151x speedup; ratio grows
