@@ -91,6 +91,10 @@ Run offline verification:
 ./docs/core24_v612_sota/verify_local.sh
 ```
 
+### Sealed Raw Audit Logs (GitHub Release `core24-v612-audit-v1`)
+
+The 18 byte-identical sealed raw JSONL solver logs (matching `grade/EVIDENCE.sha256` 21/21) and `set1_597145426_problems.tar.gz` (105 unseen Set 1 `.npz` QP problems, 68.9 MB) are published as release assets on GitHub Release `core24-v612-audit-v1`. Download and unpack `core24-v612-raw-logs-18.tar.gz` to re-run both independent grading scripts (`grade/judge_codex.py` and `grade/judge_crosscheck.py`) and `grade/verify_dual_agreement.py` across all 5,670 solves directly. Solver source/binary access for live re-solving remains on a separate audited track.
+
 ### Published Artifact SHA-256 Digests (Exact Match to Sealed Archive)
 
 ```text

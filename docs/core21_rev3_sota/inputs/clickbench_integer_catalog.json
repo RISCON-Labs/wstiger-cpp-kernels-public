@@ -1,0 +1,525 @@
+{
+  "source_url": "https://raw.githubusercontent.com/ClickHouse/ClickBench/main/clickhouse/create.sql",
+  "source_sha256": "40c3d968ef778a6afaeea0312b2f298e35628c03500601f9ab9bcf8f50c1a96e",
+  "parquet_partition_base_url": "https://datasets.clickhouse.com/hits_compatible/athena_partitioned/hits_{0..99}.parquet",
+  "verified_http_200_sample": "hits_0.parquet (122,446,530 bytes, ETag 843c108848a3929260d44588b39ec1b6-6, Last-Modified 2022-07-03)",
+  "counts": {
+    "total_int": 73,
+    "INTEGER": 19,
+    "SMALLINT": 48,
+    "BIGINT": 6
+  },
+  "all_integer_columns_ordered_by_name_sha256": [
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "Interests",
+      "sql_type": "SMALLINT",
+      "name_sha256": "00162563760cd8ff797575a294e093383e5e64fe7e17b75995ca8edf2fa4d8d3"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "DontCountHits",
+      "sql_type": "SMALLINT",
+      "name_sha256": "054f18c7c886ef04cd9f8da318ef55ab8ee928448ad95b2fd5f6ced14ad3245b"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "CounterClass",
+      "sql_type": "SMALLINT",
+      "name_sha256": "055a152d2030ca2211f5504f49533f3f6c752b791a2d68bb9b053cd96d8edb6a"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "Sex",
+      "sql_type": "SMALLINT",
+      "name_sha256": "0da432c76d51f65d34dc7a2815d6575836939dc26cad3f90c9d4d2f54b0e797c"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "FUniqID",
+      "sql_type": "BIGINT",
+      "name_sha256": "1dce44972f3c3692689cb8b1257548d1c1a9b841b50b534d6b5672ebd9bb2b36"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ClientIP",
+      "sql_type": "INTEGER",
+      "name_sha256": "23c15611ce5f7377c0001aaeff193e78f9e7d912164da5956fc22e4d62f731ee"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "WindowClientWidth",
+      "sql_type": "SMALLINT",
+      "name_sha256": "254f5c3deb44b1389436820400219ba9fd75204376fe43d829caf7a48b1104ab"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsLink",
+      "sql_type": "SMALLINT",
+      "name_sha256": "279d9c07ff97b2792c6b100f5060e90f421c91106ee09186bd1b05214e212b85"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "JavaEnable",
+      "sql_type": "SMALLINT",
+      "name_sha256": "28aa2f0c6680c5f17878d8650b77e5262fa596371e8cc236b9614c7d985d5f0e"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "SilverlightVersion4",
+      "sql_type": "SMALLINT",
+      "name_sha256": "28af726a44063671bd6803733c53ade7789af6d3b03a58ae6b6815d1254e7a79"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "UserAgentMajor",
+      "sql_type": "SMALLINT",
+      "name_sha256": "2c8370a76014076a649e1ffd3bef1aa2fdf3747be6c2f6cd323356cec4ccb419"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ParamCurrencyID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "2ca4744cc9a3d74a8960cf7413daf6fea712c381e9d6f7bc13f2bd35a2664e69"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "RefererHash",
+      "sql_type": "BIGINT",
+      "name_sha256": "2e50b716b6c70817c706207a73847e7bdfafb18b0cc50974c39283bf2de32df0"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "SendTiming",
+      "sql_type": "INTEGER",
+      "name_sha256": "2e603e6c7dd52129bee85e6817171379444f7df99000a85053fe23c3442c2a58"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "HTTPError",
+      "sql_type": "SMALLINT",
+      "name_sha256": "384df7b7a8dc3b4e8d4e19567e66f907d165e38e5f9df33bffe6a395c792f683"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "WindowName",
+      "sql_type": "INTEGER",
+      "name_sha256": "3a0dae3da7a7ccda0d922ca25b1725f06e177666fbddc1c19072d067d8c1bc57"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "SilverlightVersion3",
+      "sql_type": "INTEGER",
+      "name_sha256": "3deea489bf199d84ea1471f644e2332486f4e499fe884222eb4939b3d61467e1"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "CounterID",
+      "sql_type": "INTEGER",
+      "name_sha256": "3e3085d9a0f15fff9c1d0f45dd470ed50be46fc3b406bff5bc1d8e1fa5021f4b"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "CookieEnable",
+      "sql_type": "SMALLINT",
+      "name_sha256": "413088394df9a15181bf7e4afab3b0622a08a413e75586de8cdb02a92b5525eb"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ResolutionDepth",
+      "sql_type": "SMALLINT",
+      "name_sha256": "417a24472f937b57a121344107385ed0c6c68e8f2b7369441254fa54d9ddc649"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "UserAgent",
+      "sql_type": "SMALLINT",
+      "name_sha256": "49e2882f3bbf44d62935617456f25117ad1fca1550aba2961582521856b00cb1"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "URLRegionID",
+      "sql_type": "INTEGER",
+      "name_sha256": "4a1917affba97b8682c4b90b384e3da11b2b87b75c5043905cb58a5941694d62"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsEvent",
+      "sql_type": "SMALLINT",
+      "name_sha256": "4f0c12a04d1b43bb65632f723221a4c95237f6cf9f9f1706a6d9530b526c76a2"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "FlashMinor",
+      "sql_type": "SMALLINT",
+      "name_sha256": "4f7402cd6f2fd4a54ac28a898f1d5a3c75e0af1e8e10a397b912caae32baf61a"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "DNSTiming",
+      "sql_type": "INTEGER",
+      "name_sha256": "5020d1ea6102895ceaf80f3f35316ee3b3bc57e3b4db1d2e4a6b7d9d3cab6bcb"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "SocialSourceNetworkID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "503f90341fb1246aede127611426ba3b5f3085992212ce2c607e5639a8592a15"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "FetchTiming",
+      "sql_type": "INTEGER",
+      "name_sha256": "5577747fa5b2326ab7fae2cc8b166647df6ed2ebdf691a908fcf51036ada7431"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "GoodEvent",
+      "sql_type": "SMALLINT",
+      "name_sha256": "589293e0bec9d31f298eb4028584f70c49d6c0d8ef8840e1143abbf2f1b015e4"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "WindowClientHeight",
+      "sql_type": "SMALLINT",
+      "name_sha256": "58d4b13b9d6531e5e8674ece0d7edf149351157bbcffd008165f3841d82ae538"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsRefresh",
+      "sql_type": "SMALLINT",
+      "name_sha256": "5b4131e7437cb7900ffdec6b5ebcd4f78bbc0283e68c313e5f22f3e9301856e0"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "SilverlightVersion2",
+      "sql_type": "SMALLINT",
+      "name_sha256": "5d2c883c2a9c7bdcceebb5587298f929b3df538c3951b0439f64a9951b62c961"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "NetMajor",
+      "sql_type": "SMALLINT",
+      "name_sha256": "5e65784dca900746aa01f8420ae8d5cc8d69264b79fe2939d318e49565245263"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IPNetworkID",
+      "sql_type": "INTEGER",
+      "name_sha256": "62b1d62e009073651c9e9215ab5770beabc79deb8589f86f1c9188560dc66a23"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "MobilePhone",
+      "sql_type": "SMALLINT",
+      "name_sha256": "6917ade4813e76210578f0375a78f1a666c2e1def40c8603411216c7881e628b"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "AdvEngineID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "6b80e770c7ca00e11ed52845b34e8907bc76f98eeb8d407ea12e4751766b39f3"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "FlashMajor",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7096fc30a00dd3150ce824415dfba1936c850f46e6f11d40921c0926bd25a489"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "HistoryLength",
+      "sql_type": "SMALLINT",
+      "name_sha256": "73a7a00735f0dc6348d3ee0d570f24eee5cdab34c66f7d498379b580ff021dec"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "WithHash",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7d7ab57c8a6f2a8d2e669227ac2140c8831a3c4ad85394338559170d951fb855"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "RemoteIP",
+      "sql_type": "INTEGER",
+      "name_sha256": "81b30a78bd9d4d9f0e707e0aad8c3cecf5d2eee1282b7fd9934b243cc2e76260"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "Robotness",
+      "sql_type": "SMALLINT",
+      "name_sha256": "81f721ffc0f55f8aec199b1adc8f8a6721c5e8a27512dd28639fcaef54dfdd43"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "HID",
+      "sql_type": "INTEGER",
+      "name_sha256": "90fde9893d3316a0972fcc4cc8222d2c9b3e0c7e1dda7549d5640ddcc95722ff"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "Age",
+      "sql_type": "SMALLINT",
+      "name_sha256": "916f0f2cb014312e5ee2009832a0b609765a0b1dc61d656064ba80c15c77c34a"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsArtifical",
+      "sql_type": "SMALLINT",
+      "name_sha256": "91778d92144ec37d34f33a739d2da8f983bc3cc14fdb5506921f286aaa3eb7bd"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "TraficSourceID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "91b08dc06aa3ca751b6aed316e8184f7f1e5930ef0a411b302333dff174af162"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "RegionID",
+      "sql_type": "INTEGER",
+      "name_sha256": "9325c2068f9cc921a82eec3ca6cf483f88a903e9d5e75574272ba4ab9c11e29c"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "RefererRegionID",
+      "sql_type": "INTEGER",
+      "name_sha256": "9d057eb8ffff063d466b0ccfb4fecc0f7eed7751a1e22e2b64dc0c206b05dc9e"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "WatchID",
+      "sql_type": "BIGINT",
+      "name_sha256": "9d0a4f818bb079f050566f1f6eb33d48dc9e3dc1f21767356d60524ec63d275b"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ResponseEndTiming",
+      "sql_type": "INTEGER",
+      "name_sha256": "a2352b783b274899d80c7805de86eb52186a11ac082716ce8b321f937a3b6797"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "SearchEngineID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "a426dac9c1cb9726da29ab2ec89b5f8db5597c1a3b39c3b45bad7f7cc7697ca0"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "HasGCLID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "a455d6ba08817ccff0f86b54dd836cc9b2f0b3c45297ac73cc487293a1428d0d"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsParameter",
+      "sql_type": "SMALLINT",
+      "name_sha256": "aa877384c3ceacd5b6f6ecb6f19ea32b193ef67d25d38e2242e397eeb3b8561a"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "Income",
+      "sql_type": "SMALLINT",
+      "name_sha256": "abc55470595d2505153d999e0b26e41078eddb03ca0f05a532936392c6ac68c7"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ResolutionHeight",
+      "sql_type": "SMALLINT",
+      "name_sha256": "b04d502929fad4febf387c9c923d13e539afe2814d445c20510e77e7bd95eb82"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ResponseStartTiming",
+      "sql_type": "INTEGER",
+      "name_sha256": "b42fc7750faf3da35961f97759241f28a3adbdc613142a001d4d6cdbfd27a7c3"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "URLCategoryID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "b5a837d793017b35de10d022d4b6da46e93931bdd3c6f8c0c1256c766588363d"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "OS",
+      "sql_type": "SMALLINT",
+      "name_sha256": "ba38154b71453b8122d0d198d9f3150892b7404447e9178efa806ed8e1e36942"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsNotBounce",
+      "sql_type": "SMALLINT",
+      "name_sha256": "bab80c412a24479bda21c8b968f32c6e6cda29950a91aef5b40114e4f75beeb7"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ParamPrice",
+      "sql_type": "BIGINT",
+      "name_sha256": "c171b7783b475de3c9fa546dd4faffb48815d8690b2cb9f34f136ac85799a922"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsOldCounter",
+      "sql_type": "SMALLINT",
+      "name_sha256": "ca29442387ce890f46231199d5ebddb17e3edcb5bc21e85e4bfa108668653f41"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "JavascriptEnable",
+      "sql_type": "SMALLINT",
+      "name_sha256": "cd3c4a18ed7ea5bb94d3110771aae3b15a94c80e2fda486e2e3d02be2138b5a3"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ClientTimeZone",
+      "sql_type": "SMALLINT",
+      "name_sha256": "dcd775ef2bc0a5deb20acd351e143ce58b649bb8eaa7642a9ca0e3a77d4e42f5"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsDownload",
+      "sql_type": "SMALLINT",
+      "name_sha256": "df2ade240c57db32ce17e6cafbf7de21b7d23efe20ff901ada291be902afeb7f"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ResolutionWidth",
+      "sql_type": "SMALLINT",
+      "name_sha256": "df2d8822d3522948de96ffa7c1a1e375c6169830118bd7cf41fabc0970490d50"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "RefererCategoryID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "e13d0b0ebaa7f2de345b79bb81c25437a22277a7ba50e207b4ba0f853d491f10"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "CodeVersion",
+      "sql_type": "INTEGER",
+      "name_sha256": "e7a61886d4dafb3beef472119242bf4b0e4c233dafe75f110492f144ac45b7a0"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "ConnectTiming",
+      "sql_type": "INTEGER",
+      "name_sha256": "e9386a150e41476f4d114c2e0581d291d6d4f0087fa95d153ba622dd44f8057e"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "SilverlightVersion1",
+      "sql_type": "SMALLINT",
+      "name_sha256": "e97fe1bfe94d37b86ef5c2c5c429f0b462431e4edcfcfafd1b50abbc6f6b8e28"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "NetMinor",
+      "sql_type": "SMALLINT",
+      "name_sha256": "ee38b4f5bc5920c2cebc23d8368297a8b89e9e5940a5eee9ab085b5757b46df4"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "IsMobile",
+      "sql_type": "SMALLINT",
+      "name_sha256": "ef954f8dc00819915698be558871b453a55d07ad53bf64f50aff0095be6d2af6"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "UserID",
+      "sql_type": "BIGINT",
+      "name_sha256": "f02ac0eb44c1c9a0c594308c77308e20397939abd2acc4144f98a76e8228bbdb"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "URLHash",
+      "sql_type": "BIGINT",
+      "name_sha256": "f1cf744ddca99d22576569381c17563e747c5549c9a709cbe84642b1685c2300"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "CLID",
+      "sql_type": "INTEGER",
+      "name_sha256": "f8d6b3fbfcce6226dd8009ba05bd5da122e256dd3f32fa99456e50f49df962a0"
+    },
+    {
+      "dataset": "ClickBench",
+      "table": "hits",
+      "column": "OpenerName",
+      "sql_type": "INTEGER",
+      "name_sha256": "fa67323a936a369828aa1c878d69d1e2fbad22ebc75f126c2779efca2ef1ffd7"
+    }
+  ]
+}

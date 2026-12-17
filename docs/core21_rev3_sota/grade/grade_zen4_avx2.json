@@ -1,0 +1,184 @@
+{
+  "arch": "zen4_avx2",
+  "seed": 2420368647,
+  "n_processes": 3,
+  "a2_unpack": {
+    "items": 31,
+    "n_processes": 3,
+    "comparisons": {
+      "fls": {
+        "n": 31,
+        "geomean": 2.163066,
+        "ci95_lo": 2.090549,
+        "ci95_hi": 2.243536,
+        "wins": 31,
+        "pass_gt_1": true
+      },
+      "tp4": {
+        "n": 31,
+        "geomean": 1.1013,
+        "ci95_lo": 1.081303,
+        "ci95_hi": 1.121701,
+        "wins": 30,
+        "pass_gt_1": true
+      },
+      "sc": {
+        "n": 31,
+        "geomean": 1.015569,
+        "ci95_lo": 1.008775,
+        "ci95_hi": 1.022323,
+        "wins": 25,
+        "pass_gt_1": true
+      },
+      "fp4": {
+        "n": 31,
+        "geomean": 1.114207,
+        "ci95_lo": 1.093179,
+        "ci95_hi": 1.139105,
+        "wins": 31,
+        "pass_gt_1": true
+      }
+    }
+  },
+  "a2_for": {
+    "items": 31,
+    "n_processes": 3,
+    "comparisons": {
+      "fls": {
+        "n": 31,
+        "geomean": 2.102521,
+        "ci95_lo": 2.031736,
+        "ci95_hi": 2.175457,
+        "wins": 31,
+        "pass_gt_1": true
+      },
+      "tp4": {
+        "n": 31,
+        "geomean": 1.054201,
+        "ci95_lo": 1.022794,
+        "ci95_hi": 1.082835,
+        "wins": 27,
+        "pass_gt_1": true
+      },
+      "sc": {
+        "n": 31,
+        "geomean": 1.068584,
+        "ci95_lo": 1.040676,
+        "ci95_hi": 1.092924,
+        "wins": 30,
+        "pass_gt_1": true
+      }
+    }
+  },
+  "a2_delta_seq": {
+    "items": 20,
+    "n_processes": 3,
+    "comparisons": {
+      "fls": {
+        "n": 20,
+        "geomean": 2.306408,
+        "ci95_lo": 2.182451,
+        "ci95_hi": 2.432023,
+        "wins": 20,
+        "pass_gt_1": true
+      },
+      "tp4": {
+        "n": 20,
+        "geomean": 1.421885,
+        "ci95_lo": 1.378537,
+        "ci95_hi": 1.481486,
+        "wins": 20,
+        "pass_gt_1": true
+      },
+      "sc": {
+        "n": 20,
+        "geomean": 1.610388,
+        "ci95_lo": 1.560291,
+        "ci95_hi": 1.677353,
+        "wins": 20,
+        "pass_gt_1": true
+      },
+      "fp4": {
+        "n": 20,
+        "geomean": 3.03679,
+        "ci95_lo": 2.958429,
+        "ci95_hi": 3.139593,
+        "wins": 20,
+        "pass_gt_1": true
+      }
+    }
+  },
+  "real_for": {
+    "items": 41,
+    "n_processes": 3,
+    "comparisons": {
+      "fls": {
+        "n": 41,
+        "geomean": 1.788314,
+        "ci95_lo": 1.648795,
+        "ci95_hi": 1.922974,
+        "wins": 39,
+        "pass_gt_1": true
+      },
+      "tp4": {
+        "n": 41,
+        "geomean": 0.990358,
+        "ci95_lo": 0.97218,
+        "ci95_hi": 1.007925,
+        "wins": 14,
+        "pass_gt_1": false
+      },
+      "sc": {
+        "n": 41,
+        "geomean": 1.060878,
+        "ci95_lo": 1.032801,
+        "ci95_hi": 1.096109,
+        "wins": 33,
+        "pass_gt_1": true
+      }
+    }
+  },
+  "real_delta_seq": {
+    "items": 2,
+    "n_processes": 3,
+    "comparisons": {
+      "fls": {
+        "n": 2,
+        "geomean": 3.979536,
+        "ci95_lo": 2.504057,
+        "ci95_hi": 6.324418,
+        "wins": 2,
+        "pass_gt_1": true
+      },
+      "tp4": {
+        "n": 2,
+        "geomean": 0.923008,
+        "ci95_lo": 0.857737,
+        "ci95_hi": 0.993247,
+        "wins": 0,
+        "pass_gt_1": false
+      },
+      "sc": {
+        "n": 2,
+        "geomean": 0.908244,
+        "ci95_lo": 0.856787,
+        "ci95_hi": 0.962791,
+        "wins": 0,
+        "pass_gt_1": false
+      },
+      "fp4": {
+        "n": 2,
+        "geomean": 5.142236,
+        "ci95_lo": 3.411365,
+        "ci95_hi": 7.751323,
+        "wins": 2,
+        "pass_gt_1": true
+      }
+    }
+  },
+  "verdict_this_arch": {
+    "claim_I_delta_seq_all4_pass": true,
+    "claim_II_vs_fastlanes_all3_pass": true,
+    "claim_II_vs_fastpfor_a2_unpack_pass": true
+  }
+}

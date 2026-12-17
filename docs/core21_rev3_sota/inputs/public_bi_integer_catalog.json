@@ -1,0 +1,1001 @@
+{
+  "tables_checked": [
+    "NYC",
+    "Bimbo",
+    "Medicare1",
+    "CMSprovider",
+    "Provider",
+    "Arade",
+    "CommonGovernment",
+    "MLB",
+    "RealEstate1",
+    "HashTags"
+  ],
+  "total_int_cols": 123,
+  "columns_ordered_by_name_sha256": [
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "0c8f4264b8d998b891ba6caeba78aabc11354401c0957911e79362fd2f6398df",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: TheMiddle (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "152e6c340d85789bde0a4a96fede2720f2c8f4aeaa5ba23f60d57894515a50c5",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "twitter#user#utc_offset",
+      "sql_type": "INTEGER",
+      "name_sha256": "1b3ab3dffe725eed15dc06174aac6c9dc479979a7e4d001d93faaafb4a115ccb",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "column": "nppes_provider_zip",
+      "sql_type": "INTEGER",
+      "name_sha256": "1c48b134b64d54c9ed1100467d3a4074f221fd4d3a414d82de65d669072562b8",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Provider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "NYC",
+      "column": "X Coordinate (State Plane)",
+      "sql_type": "INTEGER",
+      "name_sha256": "2002ec8e75afde71dc8e46c41c76049cb43cbeb976312881f46f6d5033f66307",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/NYC/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "NYC",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "21bc6dbe2db49a2d72f58c9e7e465addcb2ec66007eb85538ffdab140e76bbb9",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/NYC/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "NYC",
+      "column": "Incident Zip",
+      "sql_type": "BIGINT",
+      "name_sha256": "21c1b039ff326f7051c8422e6abac982148c4f4ec44969eddcfe1f77687661b9",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/NYC/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "twitter#in_reply_to_user_id",
+      "sql_type": "BIGINT",
+      "name_sha256": "24df6bc1e205f2b89cc11a1b9cf6f109a15c8a6b3b4bcdb960dd63801dd69171",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "X2B",
+      "sql_type": "SMALLINT",
+      "name_sha256": "25056b86bc9359cbc0ab656bd54915655b7428b48cbbee4ad075dc4b3ae4b2d8",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "RealEstate1",
+      "column": "Year",
+      "sql_type": "SMALLINT",
+      "name_sha256": "27c24cdf85a9218ca3bb8a52e0d5a1b1f46b63787f2e25e8edde5d7fb88d9bd7",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/RealEstate1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: RookieBlue (copy 4)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "2b71903fe9ff03c596d86db5d462183095fa6c9872f15bba7934f4a2b609086d",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CMSprovider",
+      "column": "NPI",
+      "sql_type": "INTEGER",
+      "name_sha256": "2c7b833cfc90093abdb0e8b52a8eda97ea4f4a7c3c7b640715a1dd6fbfdfb88b",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CMSprovider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: ABC2020 (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "2db577e91f39bd13c4c1aa20553400946f44a1f905c6c4c0d63b8aac854b0e9a",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Arade",
+      "column": "WNET (bin)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "328128ae95dc905fc9c6ddc8a8838d54a16320b440b73feb6875401368eff6b1",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Arade/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Dev_uni_proxima",
+      "sql_type": "INTEGER",
+      "name_sha256": "355228cb95f124b884674fe60c4f0055365c0930c738950dc838ac5d0670f9f2",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "ase_rowid",
+      "sql_type": "INTEGER",
+      "name_sha256": "37adf9a3eb47b3ee05768e84a5c14f9edaf0ffd514a18884971d498965efd57c",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: Motive (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "3ac2dafe9489b79ed8abe85a73590a6a000ed27f7dbc0ddb1231fb3cff2541ab",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "3c49169ec5c64d794d054cb710ca4b97eb04e460e1e43c24607e56f7d2388af7",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Provider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Semana",
+      "sql_type": "SMALLINT",
+      "name_sha256": "3ca2c395fd7e7bac0c827c82d3d42fc0aada21d9d864d84ad62f97e687d0b182",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: AFV (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "40833894896058511b902d7e7d814b5cc36ce08daebc4949e0c0cf31acc17d28",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: GreysAnatomy (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "428803101b5df8e89595cffade55b6f626ca5e0e35ac6958b511a6025231322b",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: Scandal (copy 3)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "42ad5de32ccb2decb26fb4799de6636b42673fb06a16c2729aa2c970b2e5af83",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "RealEstate1",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "42ecbebda9227bc3476d298771ea037d0db968b0656ad48b8ad6707e29fe5ec8",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/RealEstate1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "count_fetched",
+      "sql_type": "INTEGER",
+      "name_sha256": "440f0604dfceab7830dad06673e9c6ca05657d66e8ac2953efc78bcaf310526a",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "GB",
+      "sql_type": "SMALLINT",
+      "name_sha256": "446fce1e78d92baaae53575ee580f087899fb06541ac75ccdbd8ad9136ecb91d",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Ruta_SAK",
+      "sql_type": "SMALLINT",
+      "name_sha256": "4733b8189e6ecc89af367a6efd81d17ef515abed976fa8f037e99829cac1654e",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: RookieBlue (copy 6)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "4a876056dbe2c0a62bf11cad52c0dfa114878b1017ac25bf5ece5d6af3d46d37",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "BENE_COUNT_GE65",
+      "sql_type": "SMALLINT",
+      "name_sha256": "4ac23c06f9fc49b196aa8bd6ddac8e151c8c420fbc2ad65ef4559659ca1ebdee",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "column": "bene_day_srvc_cnt",
+      "sql_type": "INTEGER",
+      "name_sha256": "4bb4f9c0ed33c167ba322df26c79c835059a01307980b6f5eed9ec6f73cf2206",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Provider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: TheNeighbors (copy 3)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "4bfb6668d58eac0abbe21f7c9cb0a80724e88feeb05c9df55c2164bab1c4bea0",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "RealEstate1",
+      "column": "Calculation_7270508194941839",
+      "sql_type": "SMALLINT",
+      "name_sha256": "4e9068a4b605a12298f9c4796cba2d0f565094f0f84d2748eec06baf85e645bd",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/RealEstate1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "NYC",
+      "column": "Unique Key",
+      "sql_type": "INTEGER",
+      "name_sha256": "51bc936ec500cff76212dbb1c3b77c0d2a4316ce222bed5cff6e8044cb93b032",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/NYC/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Arade",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "51eae1a376d47601c1a9d1d173665a0e2065d399f1c4f08eb3b3be68a6fda415",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Arade/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Producto_ID",
+      "sql_type": "INTEGER",
+      "name_sha256": "5425dbbfe9ecd88073422ac64a741f6c256bbaaa9125f7d452bf340546b8baa0",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: KillerWomen (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "5498f208a54ed9f0439e0528d3ff82fdd02491282a017abaf4222afd425b4b1a",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: revenge (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "54f654bf9dc1bf6e4f9db99acb531161f8264f8de86d301b4c2f1d9c6f813716",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "NYC",
+      "column": "Y Coordinate (State Plane)",
+      "sql_type": "INTEGER",
+      "name_sha256": "556b50555beb15088d72526253d5a5586cf6b2d6f1aa9fba32da97d935989ddf",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/NYC/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CMSprovider",
+      "column": "BENE_UNIQUE_CNT",
+      "sql_type": "INTEGER",
+      "name_sha256": "58b223fcfd85fd789cecbc45746d880747a682c1624bc371a88e3110abcfee60",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CMSprovider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "FB",
+      "sql_type": "SMALLINT",
+      "name_sha256": "5c03dd767bbf28ee43647fb9e6b33316d4158fd7ba41a361aa1b89d0f676e744",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CMSprovider",
+      "column": "NPPES_PROVIDER_ZIP",
+      "sql_type": "INTEGER",
+      "name_sha256": "5ce2e604ef1c537fbe0e6237239a3ae244e14fb5d0469169dc02d5d6bc60f67a",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CMSprovider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "BB.",
+      "sql_type": "SMALLINT",
+      "name_sha256": "615e3cb8fc43270ac2552b8c3dde7a65224263b46251a5957e108cf5c5eeb400",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "twitter#user#listed_count",
+      "sql_type": "INTEGER",
+      "name_sha256": "61746568a78c4f708415cbcb90c4573e1632336220f77a6b0260ef3cf9d05e32",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: RookieBlue (copy 5)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "61fc17178bc834221fe7d3b393aebc05c17655637f0bfdce67de2da21f0f40bb",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "twitter#user#followers_count",
+      "sql_type": "INTEGER",
+      "name_sha256": "628b357f27bbd9cc7700e8b680ab0922d2b4a8abd026baceb155673e63b7b788",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "BB",
+      "sql_type": "SMALLINT",
+      "name_sha256": "65816bd86923df48ad859abdb06cf7994fba4c1a3a87a553cc6ec2bcbe08c63a",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "PU",
+      "sql_type": "SMALLINT",
+      "name_sha256": "661a3e7904f37530cc5aadf8c216f17807f92fa8f3c74d655f0fb78768b04a4c",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "X3B",
+      "sql_type": "SMALLINT",
+      "name_sha256": "673c6318bb0dc6f68cb4d68d96a8c7b4e143b17a56f53477121353b60b685310",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: TheNeighbors (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "691f3f66814fc2f16c1c7c3f626c14da67e7993dbbb7848fc8f6c6f0929a797f",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "iBB",
+      "sql_type": "SMALLINT",
+      "name_sha256": "6920006056c519c08d8700252be2de5a666c0d603da1ba5c70d339f46070f09b",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "TOTAL_DAY_SUPPLY",
+      "sql_type": "INTEGER",
+      "name_sha256": "6969fe207d1ed20534ce4085088dfd1e6f8125454267a59e107aa2f6e953d3be",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: suburgatory (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "6c7394d38c5ae94c154419b174b1a564e4cf739865b81101dfc18f503add353f",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: RookieBlue (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "6eff72015b059b0352104f70163e67609d0ce1f1a562296ee3216715e4f4e0bf",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "TOTAL_DAY_SUPPLY_GE65",
+      "sql_type": "INTEGER",
+      "name_sha256": "7036930ecb2d880701ffb6cf31070d3cccfe810528d8db2207064e21a2738b8b",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "NPI",
+      "sql_type": "INTEGER",
+      "name_sha256": "738b3ec85c61a6bb7a57b908e51725a4c143058ec0ce24fe204ec8ffe644d072",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "74439c3c29d94c10fcb8df5c982d90124a580a364097ba1f64b303e544cac92d",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "column": "bene_unique_cnt",
+      "sql_type": "INTEGER",
+      "name_sha256": "779e8fa11a6eac9481220b18b1582af5b4022913457a84012159e327125b9c31",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Provider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "TB",
+      "sql_type": "SMALLINT",
+      "name_sha256": "79bb4e34d511e12a2bd6fdc2176e087bac695b1e6d8f0a12ca5cf44ab4b9ff1f",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "RealEstate1",
+      "column": "Month",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7b2575a7d67636e367834baf5ccac59ba8f0f87987115b66a6aade4032b234ea",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/RealEstate1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: RookieBlue (copy 3)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7c37825170f097e6b149383fb33a99918c2b9293fd0110d4e8393bb65b6613f4",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "psc_key",
+      "sql_type": "INTEGER",
+      "name_sha256": "7c751088f06b9392b4600045e2b985c589fd3b7d97b5dfb62782f5debaea43d6",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: RookieBlue (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7c90cd893f6d0063a9f8273a35059c5cc5cd1e965b5f5850b42f6872c0bffcbb",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7ec3a52e8fe37d3a4e7ec8031836f4bc635f5763c0053ba60ba4907eb22cd3dd",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "wRC.",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7f961cc047b07858a1c2a8e0125fb08234c41573d000367e7fd84bb3244ca62b",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "H",
+      "sql_type": "SMALLINT",
+      "name_sha256": "7fc8e912ad0fca5e0e1f4e3082a746010b5cc3d38f59be88c993f85631569700",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "twitter#user#friends_count",
+      "sql_type": "INTEGER",
+      "name_sha256": "81ad0edb7ef705d098f2e2f6f1efc330740282c8f6daa282ea1c81ba1d631641",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "SH",
+      "sql_type": "SMALLINT",
+      "name_sha256": "8279d254efd06824d94f02a8473c2d4dc1ae9012631279a0b44ccd997fe02724",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: OnceUponATime (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "82dfa2eaa69ccec7e37d2cfcb04b9dbba97da93f3c092e29094a3af8b58916c0",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Demanda_uni_equil",
+      "sql_type": "SMALLINT",
+      "name_sha256": "836e052c5a1ef760768d0aeb1272ffd333de205718aaba46c3975057386954fe",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: Scandal (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "8383adf97f406f3f58255ad5be796a777b03e9b5f9752c4715a45268ecad76ca",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: Castle (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "878775ad70073f4747b31730a33b6f5d36094c9a358d3ed2804e10df9a05ad2a",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "BENE_COUNT",
+      "sql_type": "SMALLINT",
+      "name_sha256": "8a836318c773b183391c336201afd2ccca46ffd4a267973018981039186cbe2b",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "LD",
+      "sql_type": "SMALLINT",
+      "name_sha256": "8e744cab41a60cae891573371fa2fa7e72924c6228c84427d8a012732428ac03",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Agencia_ID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "93009a967e50dbf302aa03fcc2671d929d8cefc9b191b6401b0e19f1a629a8d3",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CMSprovider",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "932a2ec04b97baa5028cd3696f6ca0df0d3339fc563026a3a40a4c32d96c192e",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CMSprovider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "HR",
+      "sql_type": "SMALLINT",
+      "name_sha256": "938a2e2bb44c332f4bd9878274ea1e5a2933a9d4761912d213a81783e1752a74",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "fk_rec_mat",
+      "sql_type": "SMALLINT",
+      "name_sha256": "953203f9b97c90cc1a8db58cee04d28112fe35b8c8575b39476ecef9ac3552a6",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: GreysAnatomy (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "9593d7c266236c882a17205394540d4e36f90a81f06d2052844351a94c6c9b6d",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "HBP",
+      "sql_type": "SMALLINT",
+      "name_sha256": "993d3e65d34387ed74c02562c14d27dbc967e5ee3ad01b43f4406e9e218990cb",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "AB",
+      "sql_type": "SMALLINT",
+      "name_sha256": "99fbdc11389594af334e855cc7d594e0980fa16cf504fc8b1d2d0d6cd840c27f",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "twitter#user#statuses_count",
+      "sql_type": "INTEGER",
+      "name_sha256": "9fdef6c903b64d2e0e562671b3cfcc0a6ebe8685b600db910e48d33d38a42b58",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: KillerWomen (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "a10494184f336ef253cef12049e53cd786a9a901a7508dd4ad5b5080846d5f1f",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: Motive (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "a4b6704a296f351519715c96a5b38232634f116af97df0dc106d5162178dd89a",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "SF",
+      "sql_type": "SMALLINT",
+      "name_sha256": "a8503e0fcbda824c83371d468325dfd81a8d39c36ffa37c19f155f055b93aa77",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Calculation_6220303224029615",
+      "sql_type": "SMALLINT",
+      "name_sha256": "a92f347b19d897b788cf3e109a64e08b6259f54d9c1a91f19999a572b75abaa9",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CMSprovider",
+      "column": "BENE_DAY_SRVC_CNT",
+      "sql_type": "INTEGER",
+      "name_sha256": "af6c67b2ec83830af008fb3ac9034972205e56b29ea05db8ddb5621a355baaad",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CMSprovider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: suburgatory (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "b484b0e5bf67eec7f18555a5d18a3953d9eadbb898b719d3657825c3bfe96077",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "column": "npi",
+      "sql_type": "INTEGER",
+      "name_sha256": "b512e67f93465d2780bcfe20af66a8f0457ebf894556e554ef497b49a2797961",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Provider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "SOL",
+      "sql_type": "SMALLINT",
+      "name_sha256": "b560b79a6f5b8885b66a63e5f830627a1da55ea1c3d141c2480689c138f6c877",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "PA",
+      "sql_type": "SMALLINT",
+      "name_sha256": "b5999b65150b5d4f97e7356669cf3bb68885c9d125576e80b7d3b52683c76bb2",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "b7d662182e3063cbc6ca3812078ed9ffe0fa69f0fb3b6586db009b1cc9a75643",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "pwRC.",
+      "sql_type": "SMALLINT",
+      "name_sha256": "bb863cb4455f3812fa20794378769a53c2ae3ea3f1b2b2d0780105a82a5778c7",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "SOS",
+      "sql_type": "SMALLINT",
+      "name_sha256": "be316faae3f64ee986224c1054e9eee9f3765f5e7d237b49a2f1a38383d585b7",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "X1B",
+      "sql_type": "SMALLINT",
+      "name_sha256": "c0af86ae7ee5a031ead34d7704a3802e498b5c81b20606750666f4ae53e699d6",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: nashville (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "c2fcf364d60282a0d2850a70f73091fed16390f8481d4c572eaf9e065d8dc5f7",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "interaction#schema#version",
+      "sql_type": "SMALLINT",
+      "name_sha256": "c4e7afebd01d182addd0f827e34229af033ffaa67f4902134152bfc09d53df9e",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: TheNeighbors (copy 2)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "c605b4040b4ab7b2cf2b6978d730639c2f666dd50b1a0217a2ed0abbca883f33",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "count_total",
+      "sql_type": "INTEGER",
+      "name_sha256": "c7089dc8f661a65f3c47f88835ec07744580ec771f4edbf39399c8aa106b707d",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "Calculation_6710826185428006",
+      "sql_type": "SMALLINT",
+      "name_sha256": "c927f26e90313dbbd14bd24760a5f03aa08bbb92f06e89bef4d515ee3be9e648",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "year",
+      "sql_type": "SMALLINT",
+      "name_sha256": "cb23787f29397e3c6e242675d5c8a13228e4e8fedd64e256c93a19d293e292cf",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "Number of Records",
+      "sql_type": "SMALLINT",
+      "name_sha256": "cda7780e5b36bcb5f2f03fb6d8e1b46de663e24ee40a0147b1de94b41ad3297f",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "GIDP",
+      "sql_type": "SMALLINT",
+      "name_sha256": "cdeffd7344e3aa5747b8a4e89300c1e801943481d577a05d1ef58e4b152667c9",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: modernfamily (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "ce4a687ef3f0a68ddec73cd47485813abaec02cc2e672118b77111d1ba56207f",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "funding_agency_key",
+      "sql_type": "INTEGER",
+      "name_sha256": "d0acebd1ccbca9ac023b0f8528f679871a59947ac07f9a0cb64fba19cdd0c16c",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "K.",
+      "sql_type": "SMALLINT",
+      "name_sha256": "d2eaa3795e1af88c189da877d3c309a01a9c63c584f35d1229be03dd2eb1cae1",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Canal_ID",
+      "sql_type": "SMALLINT",
+      "name_sha256": "d319c33fd97fb7ec2b1aba72ac2994037d70221bf89a9bb7f7e6ffe9ff8046bc",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: lastmanstanding (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "d41dc7dc882e3aedfccde7dd49603fcf46e358b4313f857367093187678cedea",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "fk_epa_des_prod",
+      "sql_type": "SMALLINT",
+      "name_sha256": "db031c7dbf925fe3b51fe71b0c537a077a0f815fa952b31b2acbfe494f9f4e9d",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: Scandal (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "db1d3e26167b783de68adeb314e8f5c8135e46465d0a6955e2c17f7a71b3b9d5",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Venta_uni_hoy",
+      "sql_type": "SMALLINT",
+      "name_sha256": "dd366e0eb5162daf5695f5103a7b1bbbb6fcde0a69ac1aa1d9cd719d108e0348",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "column": "line_srvc_cnt",
+      "sql_type": "INTEGER",
+      "name_sha256": "dd92a4949249360c19d0a8bb176dae900d3ecaa32b0d2872124c8b151cc3cd24",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Provider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: Castle (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "de5b22d90b4a99a79640211b0906bff44b209987b203a1df87c7172c08856028",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "twitter#user#favourites_count",
+      "sql_type": "INTEGER",
+      "name_sha256": "dfa933d47673692ead0b4e9ee28eed27028bd24f82efec1f7cf4c4bfbbd82685",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "column": "hcpcs_code",
+      "sql_type": "INTEGER",
+      "name_sha256": "e1d6553e4f16e645eb9f884d2eb1db44f1eae588a4d202638ea5cc9338f7fcd0",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Provider/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "TOTAL_CLAIM_COUNT",
+      "sql_type": "SMALLINT",
+      "name_sha256": "e2378b234cf8bda84f472024c10ee85d55e90b42f7def0289b635c37d82d7bfa",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "RealEstate1",
+      "column": "Price",
+      "sql_type": "INTEGER",
+      "name_sha256": "e414192fbf8a15192bdbeae28fb50f0f302f0ee0ab192036fbcb6aed4e0bc397",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/RealEstate1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "TOTAL_CLAIM_COUNT_GE65",
+      "sql_type": "SMALLINT",
+      "name_sha256": "e45a1fff4a4d131c6ec2ab7397e438b588968d6c6594c24ac798fcda54af3d56",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: AFV (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "eb463146c9a31ce60ffb0c0f593882d83647dfb39dc9804fa76303cca7b72f0d",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "SO",
+      "sql_type": "SMALLINT",
+      "name_sha256": "f0b44fcc96439c0bdbccbed7e498fc877461d7a6eda3bee45a7caeab70b84f57",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "column": "Avg Day Supply/Bene (bin)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "f32a25e3152afd52ab00e2928cc578ecf4c454aaee9a4d85fae0b4666674372e",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Medicare1/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "column": "Contains: AgentsofSHIELD (copy)",
+      "sql_type": "SMALLINT",
+      "name_sha256": "f9eadb744431b31c250b8d51e86f3e1046a2189c051ac487eefbdaf59a46cea1",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/HashTags/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "CommonGovernment",
+      "column": "award_type_key",
+      "sql_type": "SMALLINT",
+      "name_sha256": "f9ff5ae871386f00bf9dffb793b9867f6a56b18ff903c540d70a588b2e444a17",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/CommonGovernment/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "column": "BIP",
+      "sql_type": "SMALLINT",
+      "name_sha256": "fa68cb07f5af9f1b169e4dbd45f5b606b2616e0b295e23c77ec8fee333f29279",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/MLB/data-urls.txt"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "column": "Cliente_ID",
+      "sql_type": "INTEGER",
+      "name_sha256": "ffc0beb5146750bff1c7840fde718660a6e3f6021a81d799cbea6945d3a51da7",
+      "data_urls_manifest": "https://raw.githubusercontent.com/cwida/public_bi_benchmark/master/benchmark/Bimbo/data-urls.txt"
+    }
+  ]
+}

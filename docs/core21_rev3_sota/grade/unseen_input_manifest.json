@@ -1,0 +1,281 @@
+{
+  "receipt_id": "S-20261204-2349",
+  "lineSha256": "9043e5071999950720355bd76f54bc11abbf93f4fa05f6baf7969fc18928dbda",
+  "seed_S": 2420368647,
+  "clickbench_partitions": [
+    71,
+    38,
+    30,
+    5,
+    8,
+    79,
+    25,
+    44,
+    27,
+    52,
+    46,
+    59,
+    65,
+    9,
+    72,
+    96
+  ],
+  "columns": [
+    {
+      "dataset": "ClickBench",
+      "col": "cb_CLID",
+      "rows": 16000000,
+      "sha256": "97ff6b7d53fc0b0393992b64ee44223f5c8ec0322727775a118c993357369304"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_ClientIP",
+      "rows": 16000000,
+      "sha256": "8e3cda41036b2d417caae0e4f4e51b5dc0e0734f161183ac17b57bb32e5aa6b8"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_CodeVersion",
+      "rows": 16000000,
+      "sha256": "41945bd8d2a0bf853e5afa71a68a3b71196d8e1f5c94a589bf171cdde7c86956"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_ConnectTiming",
+      "rows": 16000000,
+      "sha256": "d61adfdcf08d3798ee1565a4d2390fbe68ed795daf06b10172946c94d1da8f37"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_CounterID",
+      "rows": 16000000,
+      "sha256": "c4b2d50d198b5733c82d7a63769cf154b26cf732a766770dea31ebc3113f348a"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_DNSTiming",
+      "rows": 16000000,
+      "sha256": "584695cf2eb28455e66ab1a4c777f1d176c1f2e0d67d304c013766a66bb19f24"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_FetchTiming",
+      "rows": 16000000,
+      "sha256": "84a2a08b2039f0d770b25ad394943de56873d818b1eb34fd81e9f73c78721156"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_HID",
+      "rows": 16000000,
+      "sha256": "b408cba3a1bd8ff20df6ab0d69d53a21ef9b928581517ae1d9194904177ae611"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_IPNetworkID",
+      "rows": 16000000,
+      "sha256": "0e423b93520d38f44577dac238b52cc48ab8207227e32facbb87e1f08fd05735"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_OpenerName",
+      "rows": 16000000,
+      "sha256": "50ca2c7b4fa54abe91c132c8d1ac62ecd5972f6148e872d342f5eb316dfdc217"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_RefererRegionID",
+      "rows": 16000000,
+      "sha256": "0a8d2edd0e8b923c6bbc9f5ad2e88472fbe067270808ded20effdadf92853351"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_RegionID",
+      "rows": 16000000,
+      "sha256": "e4c0b616a86dd446599ca1817ec777c12f13e994f9e30d4fb8b34bf3c8522b28"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_RemoteIP",
+      "rows": 16000000,
+      "sha256": "63a12ecb8477f882675ac588583035651525a42d5590b2fbab9fcedaab555fc8"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_ResponseEndTiming",
+      "rows": 16000000,
+      "sha256": "63831b16c12ddab54f1a61cd0bd57387089385448ec5c28c84e86d84fe649fd6"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_ResponseStartTiming",
+      "rows": 16000000,
+      "sha256": "88dfc1212040b7a4240424df3e28faa2b25266ef2bbbe80180fba0c359883a37"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_SendTiming",
+      "rows": 16000000,
+      "sha256": "6456e2da17caa45b65e0836dec63c206cc01a6a4997f9fbe166e9d9219ab3d78"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_SilverlightVersion3",
+      "rows": 16000000,
+      "sha256": "08350d4f37bd2ca391647ec2d0fc767b42cae371f005f3cb17a9d0032b03ccd8"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_URLRegionID",
+      "rows": 16000000,
+      "sha256": "23d1bdce5a3a5d4d6ad4ff78bff2a2fbf369d9c6ca92d0ef3a44ef7eca6f9691"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_WindowName",
+      "rows": 16000000,
+      "sha256": "01ff828d67cae8919a65300eee2919b6c0b5a01a3fa8ec6783f3916c069169d3"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_SilverlightVersion2",
+      "rows": 16000000,
+      "sha256": "d9120333164f49ae24e85001304ea97d724df67bc214f1ef6d52afad09771199"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_Sex",
+      "rows": 16000000,
+      "sha256": "b5c155fac078754b71f7b4a33ae0b670933c0ac4a39ea82543ddd936e6bc9efc"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_IsDownload",
+      "rows": 16000000,
+      "sha256": "bdb804950b82e64e2236d54f71fbf1a1015998bb4ff7e98682160d2f79c506b3"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_IsMobile",
+      "rows": 16000000,
+      "sha256": "1fd82a6e15936aa1a84af595a3fbcf329e725cbff4954371f1778b0bf15bc3b3"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_IsNotBounce",
+      "rows": 16000000,
+      "sha256": "88f6596d396338e9083a2168a6a0113e19c1db8f152e5f11143eea4e3df07823"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_ResolutionDepth",
+      "rows": 16000000,
+      "sha256": "006b3d6ebed083efe6848014df88174d77bf2ca549067990564e898747dd6702"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_UserAgentMajor",
+      "rows": 16000000,
+      "sha256": "8466e1883e1685668a3015726a993e9ea677f9d8a6ba823367b97f1d5293cc6e"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_URLCategoryID",
+      "rows": 16000000,
+      "sha256": "bbda41ae24e3bc27130492b4a5b6ad2d3b3e31f746d64f5b8690407eb55556dd"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_FlashMajor",
+      "rows": 16000000,
+      "sha256": "0c3c3a2a92fd0ab9613ee06dce8d9d7e45f7a8033b596d4cfdde2819f463ae92"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_IsEvent",
+      "rows": 16000000,
+      "sha256": "0622f82db53018406300e3d6aa1ea503b4c22e476a21b7756fed429ccffd2346"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_RefererCategoryID",
+      "rows": 16000000,
+      "sha256": "0f7bdfa7fdaab7b0dbac308828d5b4cb31aab61938e58870093712b082d2ee2a"
+    },
+    {
+      "dataset": "ClickBench",
+      "col": "cb_MobilePhone",
+      "rows": 16000000,
+      "sha256": "a2ef6874c7dd321b90cf3971e71331df07a3894a296697e1a304e13f497523e7"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "col": "pbi_MLB_LD",
+      "rows": 186368,
+      "sha256": "099f5b42e573ea9bfd2980baf2b3e8894e362874af753c4da50c17e2ec2d6fd5"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "col": "pbi_MLB_TB",
+      "rows": 186368,
+      "sha256": "5761352e4de81ee6a07f6c3b37bd15a0f5094d9c57866d3422182c5294ea59f8"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "MLB",
+      "col": "pbi_MLB_SH",
+      "rows": 186368,
+      "sha256": "5888548d0407227bd533c8ea07742bf61cd6c114820ab543571c193cd3995d06"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "col": "pbi_HashTags_Contains:_KillerWomen_(copy_2)",
+      "rows": 510976,
+      "sha256": "a4e058e0624933b0ee167f04a10fb4bfc38e11093e6cdb2afd04e9c1cf898e8f"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "col": "pbi_HashTags_twitter#in_reply_to_user_id",
+      "rows": 510976,
+      "sha256": "134aca1f6a20b4fec2788bc0b7c9795e06b6f4e836cdbe150e3cd5221900003f"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "HashTags",
+      "col": "pbi_HashTags_twitter#user#listed_count",
+      "rows": 510976,
+      "sha256": "a954d6f15b0eab8a9429eebd68292f71ed78dd06a661976bf1613f7f933695fa"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "RealEstate1",
+      "col": "pbi_RealEstate1_Calculation_7270508194941839",
+      "rows": 19530752,
+      "sha256": "f159a5f3ef14082833818b227aaa1adc987bcbfb9197690304b6bc671f464557"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Provider",
+      "col": "pbi_Provider_hcpcs_code",
+      "rows": 9152512,
+      "sha256": "029367f42ea2f4d2c3442fd7bc5caafbb994ceba4addaa97f3c6b5763e683636"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Medicare1",
+      "col": "pbi_Medicare1_BENE_COUNT_GE65",
+      "rows": 8644608,
+      "sha256": "379405bfb031ea8a9e93d3feb02ea8a038718f7da1e76729e77d75fe291373be"
+    },
+    {
+      "dataset": "PublicBI",
+      "table": "Bimbo",
+      "col": "pbi_Bimbo_Cliente_ID",
+      "rows": 74179584,
+      "sha256": "676817cf33d7aebd95f2023466d144de60f90b515a2192b5a8f418b2b01e7536"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+f2b49fa01aa90a323ec5825a6628fea0d7dee693296dcf5c61f3b8b3da0a5686  frozen_headers/qc/bitpack_vnext.hpp
+e4e863cec69530361f34198cbfc21bda9bd352452b4bc8ffe9d41882ee0cc7ef  frozen_headers/qc/bitpack.hpp
