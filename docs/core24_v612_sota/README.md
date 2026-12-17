@@ -16,7 +16,7 @@ This directory publishes the benchmark scorecard, pre-registered lock specificat
   - Official resolution: **`S-20261216-5373` (`HIT`)**
   - Final report: `S-20261216-5374`
 - **Post-Seal Unseen Problem Set (`Set 1`):** Seed `S = int(lineSha256[:8], 16) = 597145426` was derived after sealing `S-20261216-5334` (5 unseen seeds `597145426..597145430`, 0 overlap with prior seeds). Generator: `osqp/osqp_benchmarks` commit `5c79e870c4bd697383f66f5dff26aea29dc1ebfa`, 7 classes x 3 dims x 5 seeds = **105 unseen QPs** (manifest SHA-256 `975029fe2d2f532aea0a359ed9545b173846b421470e78a2959caea877cf8516`).
-- **Two Real CPU Architectures (Identical Pinned Envs):**
+- **Two Real CPU Architectures (Pinned Toolchains and Matching Package Versions):**
   - **Machine 1 (x86-64):** Linux Ubuntu 24.04.5, AMD EPYC 9V74, GCC 13.3.0
   - **Machine 2 (ARM64):** Linux Ubuntu 24.04.1, AWS Graviton2 Neoverse-N1 (`g5g.2xlarge`), GCC 13.3.0
   - **GPU disclosure (`LOCK-v612.md` section 6):** All six solvers are single-threaded CPU solvers (`OMP/OPENBLAS/MKL/VECLIB/RAYON_NUM_THREADS=1`). The NVIDIA T4G GPU on the ARM64 host stayed idle throughout the run and contributed nothing to any number here. Do not cite these numbers as GPU performance.
@@ -32,47 +32,47 @@ This directory publishes the benchmark scorecard, pre-registered lock specificat
 
 ## Official 30-Cell Results (`S = 597145426`, `B = 10,000` Paired Bootstrap)
 
-Primary metric: `shgeom10 = exp(mean(log(t + 10.0))) - 10.0`, where `t` is the median of 3 valid repeats (`primal_residual`, `dual_residual`, `duality_gap <= tol` via unmodified `qpsolvers.Solution`, `runtime <= 1000.0 s`) or a `1000.0 s` penalty otherwise. Each cell pairs Core 24 timings from the same block (`B1`, `B2`, or `B3`) and dedicated CPU core. A cell passes iff the linear 2.5th percentile (`p2.5`) of `d = log(shgeom10_comp) - log(shgeom10_core24)` over shared bootstrap indices `default_rng(597145426).integers(0, 105, size=(10000, 105))` satisfies `p2.5 > 0.0`.
+Primary metric: `shgeom10 = exp(mean(log(t + 10.0))) - 10.0`, where `t` is the median of 3 valid repeats (`primal_residual`, `dual_residual`, `duality_gap <= tol` via unmodified `qpsolvers.Solution`, `runtime <= 1000.0 s`) or a `1000.0 s` penalty otherwise. Each cell pairs Core 24 timings from the same block (`B1`, `B2`, or `B3`) and dedicated CPU core. A cell passes iff the linear 2.5th percentile (`p2.5`) of `d = log(shgeom10_comp) - log(shgeom10_core24)` over shared bootstrap indices `default_rng(597145426).integers(0, 105, size=(10000, 105))` satisfies `p2.5 > 0.0`. Every cell in both tables below passed (`30/30 PASS`); `Solved (False)` reports `Core 24/Comparator` valid solves out of 105 and false-solved counts.
 
 ### Machine 1: Linux x86-64 (AMD EPYC 9V74, GCC 13.3.0): 15/15 PASS
 
-| Tol | Comparator | Core 24 (s) | Comp (s) | Speedup | d | p2.5 | Solved | False | Status |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| 1e-3 | PIQP 0.8.1 (B1) | 0.030140 | 0.056553 | 1.876x | 0.629339 | 0.429445 | 105/105 | 0/0 | PASS |
-| 1e-3 | Clarabel 0.11.1 (B1) | 0.030140 | 0.140573 | 4.664x | 1.539879 | 1.324754 | 105/105 | 0/0 | PASS |
-| 1e-3 | ProxQP 0.8.4 (B2) | 0.031823 | 7.485690 | 235.230x | 5.460563 | 5.165937 | 105/103 | 0/6 | PASS |
-| 1e-3 | HiGHS 1.16.1 (B3) | 0.029863 | 19.235808 | 644.131x | 6.467903 | 5.837196 | 105/81 | 0/27 | PASS |
-| 1e-3 | OSQP 1.1.3 (B1) | 0.030140 | 3.267282 | 108.404x | 4.685867 | 3.543558 | 105/99 | 0/0 | PASS |
-| 1e-6 | PIQP 0.8.1 (B1) | 0.036611 | 0.062780 | 1.715x | 0.539296 | 0.363441 | 105/105 | 0/0 | PASS |
-| 1e-6 | Clarabel 0.11.1 (B1) | 0.036611 | 0.149933 | 4.095x | 1.409847 | 1.216824 | 105/105 | 0/0 | PASS |
-| 1e-6 | ProxQP 0.8.4 (B2) | 0.035736 | 6.940126 | 194.203x | 5.268905 | 5.040879 | 105/105 | 0/0 | PASS |
-| 1e-6 | HiGHS 1.16.1 (B3) | 0.034529 | 492.260885 | 14256.511x | 9.564969 | 9.036270 | 105/16 | 0/201 | PASS |
-| 1e-6 | OSQP 1.1.3 (B1) | 0.036611 | 12.310144 | 336.244x | 5.817836 | 5.214083 | 105/87 | 0/0 | PASS |
-| 1e-9 | PIQP 0.8.1 (B1) | 0.044331 | 0.067335 | 1.519x | 0.418010 | 0.251338 | 105/105 | 0/0 | PASS |
-| 1e-9 | Clarabel 0.11.1 (B1) | 0.044331 | 0.606234 | 13.675x | 2.615589 | 1.107889 | 105/104 | 0/3 | PASS |
-| 1e-9 | ProxQP 0.8.4 (B2) | 0.044079 | 7.445501 | 168.913x | 5.129383 | 4.893082 | 105/105 | 0/0 | PASS |
-| 1e-9 | HiGHS 1.16.1 (B3) | 0.043269 | 1000.000000 | 23111.432x | 10.048083 | 9.758691 | 105/0 | 0/249 | PASS |
-| 1e-9 | OSQP 1.1.3 (B1) | 0.044331 | 20.265555 | 457.145x | 6.125001 | 5.633901 | 105/80 | 0/0 | PASS |
+| Tol | Comparator | Core 24 (s) | Comp (s) | Speedup | d | p2.5 | Solved (False) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1e-3 | PIQP 0.8.1 (B1) | 0.030140 | 0.056553 | 1.876x | 0.629339 | 0.429445 | 105/105 (0/0) |
+| 1e-3 | Clarabel 0.11.1 (B1) | 0.030140 | 0.140573 | 4.664x | 1.539879 | 1.324754 | 105/105 (0/0) |
+| 1e-3 | ProxQP 0.8.4 (B2) | 0.031823 | 7.485690 | 235.230x | 5.460563 | 5.165937 | 105/103 (0/6) |
+| 1e-3 | HiGHS 1.16.1 (B3) | 0.029863 | 19.235808 | 644.131x | 6.467903 | 5.837196 | 105/81 (0/27) |
+| 1e-3 | OSQP 1.1.3 (B1) | 0.030140 | 3.267282 | 108.404x | 4.685867 | 3.543558 | 105/99 (0/0) |
+| 1e-6 | PIQP 0.8.1 (B1) | 0.036611 | 0.062780 | 1.715x | 0.539296 | 0.363441 | 105/105 (0/0) |
+| 1e-6 | Clarabel 0.11.1 (B1) | 0.036611 | 0.149933 | 4.095x | 1.409847 | 1.216824 | 105/105 (0/0) |
+| 1e-6 | ProxQP 0.8.4 (B2) | 0.035736 | 6.940126 | 194.203x | 5.268905 | 5.040879 | 105/105 (0/0) |
+| 1e-6 | HiGHS 1.16.1 (B3) | 0.034529 | 492.260885 | 14256.511x | 9.564969 | 9.036270 | 105/16 (0/201) |
+| 1e-6 | OSQP 1.1.3 (B1) | 0.036611 | 12.310144 | 336.244x | 5.817836 | 5.214083 | 105/87 (0/0) |
+| 1e-9 | PIQP 0.8.1 (B1) | 0.044331 | 0.067335 | 1.519x | 0.418010 | 0.251338 | 105/105 (0/0) |
+| 1e-9 | Clarabel 0.11.1 (B1) | 0.044331 | 0.606234 | 13.675x | 2.615589 | 1.107889 | 105/104 (0/3) |
+| 1e-9 | ProxQP 0.8.4 (B2) | 0.044079 | 7.445501 | 168.913x | 5.129383 | 4.893082 | 105/105 (0/0) |
+| 1e-9 | HiGHS 1.16.1 (B3) | 0.043269 | 1000.000000 | 23111.432x | 10.048083 | 9.758691 | 105/0 (0/249) |
+| 1e-9 | OSQP 1.1.3 (B1) | 0.044331 | 20.265555 | 457.145x | 6.125001 | 5.633901 | 105/80 (0/0) |
 
 ### Machine 2: Linux ARM64 (AWS Graviton2 Neoverse-N1, GCC 13.3.0): 15/15 PASS
 
-| Tol | Comparator | Core 24 (s) | Comp (s) | Speedup | d | p2.5 | Solved | False | Status |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| 1e-3 | PIQP 0.8.1 (B1) | 0.052618 | 0.096908 | 1.842x | 0.610691 | 0.448614 | 105/105 | 0/0 | PASS |
-| 1e-3 | Clarabel 0.11.1 (B1) | 0.052618 | 0.232098 | 4.411x | 1.484093 | 1.291555 | 105/105 | 0/0 | PASS |
-| 1e-3 | ProxQP 0.8.4 (B2) | 0.052350 | 13.254052 | 253.183x | 5.534114 | 5.267099 | 105/103 | 0/6 | PASS |
-| 1e-3 | HiGHS 1.16.1 (B3) | 0.053075 | 19.612722 | 369.526x | 5.912222 | 5.303702 | 105/81 | 0/27 | PASS |
-| 1e-3 | OSQP 1.1.3 (B1) | 0.052618 | 3.476237 | 66.065x | 4.190639 | 3.167996 | 105/99 | 0/0 | PASS |
-| 1e-6 | PIQP 0.8.1 (B1) | 0.062272 | 0.110247 | 1.770x | 0.571213 | 0.432540 | 105/105 | 0/0 | PASS |
-| 1e-6 | Clarabel 0.11.1 (B1) | 0.062272 | 0.249768 | 4.011x | 1.389026 | 1.221296 | 105/105 | 0/0 | PASS |
-| 1e-6 | ProxQP 0.8.4 (B2) | 0.061596 | 13.175173 | 213.898x | 5.365498 | 5.120925 | 105/105 | 0/0 | PASS |
-| 1e-6 | HiGHS 1.16.1 (B3) | 0.062113 | 494.056627 | 7954.113x | 8.981444 | 8.462453 | 105/16 | 0/201 | PASS |
-| 1e-6 | OSQP 1.1.3 (B1) | 0.062272 | 12.536623 | 201.322x | 5.304903 | 4.711316 | 105/87 | 0/0 | PASS |
-| 1e-9 | PIQP 0.8.1 (B1) | 0.075319 | 0.118031 | 1.567x | 0.449210 | 0.320869 | 105/105 | 0/0 | PASS |
-| 1e-9 | Clarabel 0.11.1 (B1) | 0.075319 | 0.710654 | 9.435x | 2.244449 | 1.103976 | 105/104 | 0/3 | PASS |
-| 1e-9 | ProxQP 0.8.4 (B2) | 0.076368 | 13.902858 | 182.051x | 5.204288 | 4.948327 | 105/105 | 0/0 | PASS |
-| 1e-9 | HiGHS 1.16.1 (B3) | 0.074220 | 1000.000000 | 13473.436x | 9.508475 | 9.219935 | 105/0 | 0/249 | PASS |
-| 1e-9 | OSQP 1.1.3 (B1) | 0.075319 | 20.517810 | 272.411x | 5.607312 | 5.124897 | 105/80 | 0/0 | PASS |
+| Tol | Comparator | Core 24 (s) | Comp (s) | Speedup | d | p2.5 | Solved (False) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 1e-3 | PIQP 0.8.1 (B1) | 0.052618 | 0.096908 | 1.842x | 0.610691 | 0.448614 | 105/105 (0/0) |
+| 1e-3 | Clarabel 0.11.1 (B1) | 0.052618 | 0.232098 | 4.411x | 1.484093 | 1.291555 | 105/105 (0/0) |
+| 1e-3 | ProxQP 0.8.4 (B2) | 0.052350 | 13.254052 | 253.183x | 5.534114 | 5.267099 | 105/103 (0/6) |
+| 1e-3 | HiGHS 1.16.1 (B3) | 0.053075 | 19.612722 | 369.526x | 5.912222 | 5.303702 | 105/81 (0/27) |
+| 1e-3 | OSQP 1.1.3 (B1) | 0.052618 | 3.476237 | 66.065x | 4.190639 | 3.167996 | 105/99 (0/0) |
+| 1e-6 | PIQP 0.8.1 (B1) | 0.062272 | 0.110247 | 1.770x | 0.571213 | 0.432540 | 105/105 (0/0) |
+| 1e-6 | Clarabel 0.11.1 (B1) | 0.062272 | 0.249768 | 4.011x | 1.389026 | 1.221296 | 105/105 (0/0) |
+| 1e-6 | ProxQP 0.8.4 (B2) | 0.061596 | 13.175173 | 213.898x | 5.365498 | 5.120925 | 105/105 (0/0) |
+| 1e-6 | HiGHS 1.16.1 (B3) | 0.062113 | 494.056627 | 7954.113x | 8.981444 | 8.462453 | 105/16 (0/201) |
+| 1e-6 | OSQP 1.1.3 (B1) | 0.062272 | 12.536623 | 201.322x | 5.304903 | 4.711316 | 105/87 (0/0) |
+| 1e-9 | PIQP 0.8.1 (B1) | 0.075319 | 0.118031 | 1.567x | 0.449210 | 0.320869 | 105/105 (0/0) |
+| 1e-9 | Clarabel 0.11.1 (B1) | 0.075319 | 0.710654 | 9.435x | 2.244449 | 1.103976 | 105/104 (0/3) |
+| 1e-9 | ProxQP 0.8.4 (B2) | 0.076368 | 13.902858 | 182.051x | 5.204288 | 4.948327 | 105/105 (0/0) |
+| 1e-9 | HiGHS 1.16.1 (B3) | 0.074220 | 1000.000000 | 13473.436x | 9.508475 | 9.219935 | 105/0 (0/249) |
+| 1e-9 | OSQP 1.1.3 (B1) | 0.075319 | 20.517810 | 272.411x | 5.607312 | 5.124897 | 105/80 (0/0) |
 
 ---
 

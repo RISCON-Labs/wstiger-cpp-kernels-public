@@ -7,7 +7,7 @@ Three quantitative finance numerical and data kernels in header-only C++20, with
 
 | Core | Scope | Apple M2 Max (portable Release) |
 |---|---|---|
-| **21. Columnar scan and bit-packing** | 128-int FOR blocks, zone maps, fused SIMD filter and sum | 219.31 Grows/s selective tick filter (vs 12.67 plain SIMD, 2.47 scalar); 4.85x compression |
+| **21. Columnar scan and bit-packing** | 128-int FOR blocks, zone maps, fused SIMD filter and sum | 219.31 Grows/s (billion rows/s) selective tick filter (vs 12.67 plain SIMD, 2.47 scalar); 4.85x compression |
 | **22. Adjoint algorithmic differentiation** | Flat SoA tape, statement compression, per-path rewind, thread-local tapes | 505 Asian option Greeks (252 steps, 1,000 paths) in 39.5 ms on 1 thread (2.7x price) |
 | **24. Sparse LDLT and ADMM QP** | Natural/RCM/MinDegree/AMD ordering, quasi-definite KKT, residual-monitored refinement | 100,201 x 100,201 portfolio KKT factored in 256.52 ms (5.11M nnz(L) vs 1.26B natural) |
 
@@ -18,7 +18,7 @@ git clone https://github.com/RISCON-Labs/wstiger-cpp-kernels-public.git && cd ws
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 4 && ctest --test-dir build --output-on-failure
 ```
 
-**What it does not claim.** Microbenchmark timings come from one machine; re-run them on your hardware. Exact rounding and fail-closed validation cost throughput compared to the archived v0 baseline: Core 22 runs 3.2x to 4.9x slower, the Core 21 12-thread tick scan dropped from 163.03 to 75.98 Grows/s, and the largest ADMM fixture went from 88 s to 254.2 s on a different matrix. Core 23 (lock-free ring buffer) is not included. Full logs live in [`docs/`](docs/).
+**What it does not claim.** Microbenchmark timings come from one machine; re-run them on your hardware. Exact rounding and fail-closed validation cost throughput compared to the archived v0 baseline: Core 22 runs 3.2x to 4.9x slower, and the Core 21 12-thread tick scan dropped from 163.03 to 75.98 Grows/s. In Core 24, the largest ADMM fixture now runs in 254.2 s versus 88 s in v0, though the two runs use different matrices and are not directly comparable. Core 23 (lock-free ring buffer) is not included. Full logs live in [`docs/`](docs/).
 
 ## Provenance
 

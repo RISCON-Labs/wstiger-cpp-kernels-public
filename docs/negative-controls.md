@@ -1,6 +1,6 @@
 # Negative Controls and Refutation Suite
 
-This document lists the explicit failure modes, invalid inputs, and boundary conditions tested in `tests/test_negative_controls.cpp` and `tests/test_alloc_controls.cpp`. Every fault below must be rejected fail-closed without mutating prior valid state.
+This document lists the explicit failure modes, invalid inputs, and boundary conditions tested in `tests/test_negative_controls.cpp` and `tests/test_alloc_controls.cpp`. Invalid inputs and runtime faults below must be rejected fail-closed without mutating prior valid state; other controls verify exact outputs, corruption-sensitivity localization against known originals, and boundary behavior as specified below.
 
 `test_negative_controls` builds with `-DQC_MC_INTERNAL_TEST_HOOKS` so internal branch and certification probes can be asserted directly. `test_aad`, `bench_aad`, and the CI `add_subdirectory()` consumer check build without test hooks. Exact-equality Core 22 fixtures that call host `libm` assume a `<= 1 ULP` host `libm` library (see [`core22-notes.md`](core22-notes.md)).
 
