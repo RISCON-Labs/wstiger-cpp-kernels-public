@@ -4,9 +4,13 @@
 #   CMakeLists.txt                           faf0e4dacb2faa7fddf08e7343e78d24e595d0d2060dc7a424d4f16cec3c1ad0
 #   core24_sparse/include/qc/sparse.hpp      3c7406081a50fbfaf64e1dd3d7ecb56af6e56c2c5a27e3112dd17d9b3f26ad16
 #   core24_sparse/include/qc/ordering.hpp    53c5c757cb4c8d0f64ac9f1db6900b06dfe599f7cdb15dea653eb12fa9835ff6
-#   core24_sparse/include/qc/ldl.hpp         3d8ce7c0f014d40cb36b479a431b0ecc69798eb7aca37373598b7e4f0707e5b5
+#   core24_sparse/include/qc/ldl.hpp         b9e0523abb3e35ea32c02062ecffc1b5ecd0ff340178203b18f56836b069fcef
 #   core24_sparse/include/qc/qp_admm.hpp     b68e3bdb5d8dc98240cc2d30877dec8b8d6a235bee3563b4cedbefd0979107ec
 #   bench/bench_sparse.cpp                   fd0e38ba1b79428a520e673ae257f20225e8a435c439f13577ac8a3035c0273f
+# Note (2026-12-24): the timings below were measured with the previous ldl.hpp, sha256
+#   3d8ce7c0f014d40cb36b479a431b0ecc69798eb7aca37373598b7e4f0707e5b5 (replaced on 2026-12-24).
+#   The current ldl.hpp returned bit-identical L, D and solutions in our regression tests.
+#   We have not rerun this benchmark with it.
 
 === ./build/bench_sparse ===
 
