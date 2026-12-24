@@ -2,7 +2,7 @@
 
 This directory publishes the benchmark scorecard, pre-registered lock specification, dual-script grading tools, independent C11/Python KKT verifier, and CBMC formal proof harness for **Core 24 QP v6.12** (RISCON Labs / WSTiger).
 
-**What remains private.** The Core 24 QP v6.12 proximal Mehrotra IPM solver headers (`qp_pipm.hpp` and the v6.12 supernodal LDLT backend) stay private in `RISCON-Labs/quant-cores` (tag `core24-v6.12-sota-met`). This public repository continues to ship the MIT/Apache-2.0 header-only sparse LDLT and ADMM baseline in `core24_sparse/` alongside the standalone verification and grading artifacts below.
+**Solver source.** Version 6.12 is not published, because some of its sparse factorization routines were too close to LGPL-licensed code. Version 6.14, in which those routines were replaced, is in [`core24_qp/`](../../core24_qp/README.md). It has not been graded. The scores below belong to version 6.12.
 
 ---
 
@@ -78,7 +78,7 @@ Primary metric: `shgeom10 = exp(mean(log(t + 10.0))) - 10.0`, where `t` is the m
 
 ## Independent Verifier, CBMC Proofs, and Local Checks
 
-Because the v6.12 solver headers remain private, third parties cannot rebuild the solver from this repository alone. Auditors can inspect and run four standalone checks offline:
+The v6.12 solver is not published, so its solves cannot be repeated with the exact graded files. Four standalone checks run offline:
 
 1. **Independent C11 KKT Verifier** ([`verifier/src/qp_kkt_verify.h`](verifier/src/qp_kkt_verify.h), [`verifier/src/qp_kkt_verify.c`](verifier/src/qp_kkt_verify.c)): zero-dependency C11 verifier using 106-bit Sterbenz-Neumaier double-double summation for primal residual, dual residual, and exact support-function duality gap.
 2. **Independent Python KKT Verifier** ([`verifier/src/qp_io_and_verify.py`](verifier/src/qp_io_and_verify.py)): `math.fsum` reference KKT checker aligned with the C11 support-function duality gap.
@@ -93,7 +93,7 @@ Run offline verification:
 
 ### Sealed Raw Audit Logs (GitHub Release `core24-v612-audit-v1`)
 
-The 18 byte-identical sealed raw JSONL solver logs (matching `grade/EVIDENCE.sha256` 21/21) and `set1_597145426_problems.tar.gz` (105 unseen Set 1 `.npz` QP problems, 68.9 MB) are published as release assets on GitHub Release `core24-v612-audit-v1`. Download and unpack `core24-v612-raw-logs-18.tar.gz` to re-run both independent grading scripts (`grade/judge_codex.py` and `grade/judge_crosscheck.py`) and `grade/verify_dual_agreement.py` across all 5,670 solves directly. Solver source/binary access for live re-solving remains on a separate audited track.
+The 18 byte-identical sealed raw JSONL solver logs (matching `grade/EVIDENCE.sha256` 21/21) and `set1_597145426_problems.tar.gz` (105 unseen Set 1 `.npz` QP problems, 68.9 MB) are published as release assets on GitHub Release `core24-v612-audit-v1`. Download and unpack `core24-v612-raw-logs-18.tar.gz` to re-run both independent grading scripts (`grade/judge_codex.py` and `grade/judge_crosscheck.py`) and `grade/verify_dual_agreement.py` across all 5,670 solves directly. To solve the problems again, use version 6.14 in [`core24_qp/`](../../core24_qp/README.md).
 
 ### Published Artifact SHA-256 Digests (Exact Match to Sealed Archive)
 
