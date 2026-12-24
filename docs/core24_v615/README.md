@@ -13,6 +13,24 @@ v6.15 solves 17 more cases and loses none. The other 514 solved cases have the s
 
 Per-problem numbers are in [`mm138_results.csv`](mm138_results.csv).
 
+## Compared with PIQP 0.8.2
+
+Problems solved, same server, same day, same checker. Each PIQP number is the better of its two builds for this CPU (AVX2 and baseline).
+
+| Tolerance | v6.15 | PIQP | v6.15, relative gap | PIQP, relative gap |
+|---|---:|---:|---:|---:|
+| 1.0 (each solver's own defaults) | 138 | 133 | 138 | 138 |
+| 1e-3 | 137 | 135 | 137 | 136 |
+| 1e-6 | 134 | 129 | 134 | 131 |
+| 1e-9 | 122 | 105 | 122 | 114 |
+
+- The first pair uses the rule below: the gap itself must be under the tolerance. The second pair keeps the residual limits but accepts a gap under 0.1% of the objective (`gap / max(1, |objective|) < 1e-3`), because an absolute gap is a hard test when the objective is large.
+- For the last three rows PIQP was given the same absolute limits, with its relative limits set to 0 and its gap check on.
+- PIQP solves one problem at `1e-9` that v6.15 does not: QSIERRA.
+- **This counts solved problems, not speed.** On small problems PIQP is usually faster. In an earlier run, on problems both solvers solved, the median time of v6.14 was 1.1 to 1.3 times that of PIQP.
+
+Per-problem numbers are in [`piqp_results.csv`](piqp_results.csv).
+
 ## How a problem counts as solved
 
 The solver must claim a solution within 300 seconds, and both of these checks must agree:
@@ -29,6 +47,7 @@ Of the problems v6.14 missed at `1e-9`, most were not failed solves. The residua
 ## Limits
 
 - **This is a development result, not a sealed test.** We used these 138 problems while developing the solver.
+- v6.15 runs the public formula on its own answer and reports "not solved" if it fails. PIQP does not, so "0 wrong claims" is partly a design choice, not only accuracy.
 - The public formula rounds, and at `1e-9` its own error can exceed the tolerance. v6.15 therefore generates up to 256 points that are valid in exact arithmetic and returns the first one that the public formula also accepts. If none is accepted, the problem counts as not solved.
 - Of the 16 problems still missed at `1e-9`, several already have a point that is valid in exact arithmetic but fails the public formula. Others, such as BOYD1, BOYD2, CVXQP1_L, and CVXQP3_L, are not converged.
 - On failed solves the new stage adds time: up to 33 seconds on BOYD1.
@@ -36,4 +55,4 @@ Of the problems v6.14 missed at `1e-9`, most were not failed solves. The residua
 
 ## Setup
 
-AMD EPYC 7R13, 8 vCPU, Ubuntu 24.04, GCC 13.3 with `-O3 -ffp-contract=off`, Python 3.13, numpy 2.5.5, scipy 1.18.1, qpsolvers 4.14.0, one thread per solve, 2026-12-25. Problems: [`maros_meszaros_qpbenchmark`](https://github.com/qpsolvers/maros_meszaros_qpbenchmark).
+AMD EPYC 7R13, 8 vCPU, Ubuntu 24.04, GCC 13.3 with `-O3 -ffp-contract=off`, Python 3.13, numpy 2.5.5, scipy 1.18.1, qpsolvers 4.14.0, PIQP 0.8.2, one thread per solve, 2026-12-25. Problems: [`maros_meszaros_qpbenchmark`](https://github.com/qpsolvers/maros_meszaros_qpbenchmark).
