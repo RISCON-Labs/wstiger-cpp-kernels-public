@@ -1,4 +1,4 @@
-# Core 24 QP v6.14
+# Core 24 QP v6.15
 
 A sparse proximal interior-point solver for convex quadratic programs, written in C++20 with no external dependencies.
 
@@ -28,15 +28,27 @@ Default tolerances are absolute and equal to `1e-6` for the primal residual, dua
 
 [`src/qp_kkt_verify.c`](src/qp_kkt_verify.c) is a separate C11 checker. It recomputes the residuals, dual signs, and duality gap from the original problem and shares no code with the solver. The tests pass every accepted solution through it. A CBMC harness for the checker is in [`cbmc/`](cbmc/).
 
+## Finishing at tight tolerances
+
+At a tolerance of `1e-9`, a problem whose objective is around `1e7` cannot be judged by ordinary double precision: one unit in the last place of the objective is already `1.9e-9`. A point that solves the problem can still fail the absolute duality-gap test.
+
+v6.15 adds a stage for this case, [`src/core24_finish.cpp`](src/core24_finish.cpp). It starts from the point the solver returned and moves single coordinates by a few units in the last place. It tracks both residuals and the gap in double-double arithmetic, and it reports a point as valid only if all three are inside the tolerances.
+
+- The stage runs only when the solver's own answer is not accepted, so every problem v6.14 already solved gets the same answer, bit for bit.
+- The Python wrapper returns a finished point only if the public `qpsolvers` formulas also accept it on your machine. Those formulas round, so the stage may try up to 256 valid points until one passes both checks. If none does, the wrapper reports the problem as not solved and sets `extras["exact_valid"]`.
+- Pass `finish=False` to turn the stage off.
+
+Results on all 138 Maros-Meszaros problems are in [`docs/core24_v615`](../docs/core24_v615/README.md).
+
 ## Which version was benchmarked
 
-The [30-comparison benchmark](../docs/core24_v612_sota/README.md) was run on v6.12. **v6.14 has not been graded.**
+The [30-comparison benchmark](../docs/core24_v612_sota/README.md) was run on v6.12. **v6.14 and v6.15 have not been graded in a sealed run.**
 
-On the 105 benchmark problems at all three tolerances, v6.14 returns the same solutions as v6.12, bit for bit. We checked this on macOS arm64 and Linux x86-64. We have not measured its speed under the benchmark protocol.
+On the 105 benchmark problems at all three tolerances, v6.14 returns the same solutions as v6.12, bit for bit. We checked this on macOS arm64 and Linux x86-64. v6.15 changes no line of the v6.14 solver. We have not measured the speed of either under the benchmark protocol.
 
 v6.12 itself is not published. Some of its sparse factorization routines were too close to the LGPL-licensed LDL and CSparse packages in SuiteSparse. v6.14 replaces them with different algorithms so that this directory can be released under MIT or Apache-2.0.
 
-[`SHA256SUMS`](SHA256SUMS) lists the hashes of the 12 source files, and CI checks them.
+[`SHA256SUMS`](SHA256SUMS) lists the hashes of the 14 source files, and CI checks them.
 
 ## Limits
 

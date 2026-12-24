@@ -1,0 +1,39 @@
+# Core 24 QP v6.15 on the Maros-Meszaros problems
+
+All 138 Maros-Meszaros problems at four absolute tolerances, solved on the same machine with v6.14 and v6.15.
+
+| Tolerance (primal, dual, and gap) | v6.14 solved | v6.15 solved | Wrong claims |
+|---|---:|---:|---:|
+| 1.0 (qpbenchmark default) | 138 | 138 | 0 |
+| 1e-3 | 137 | 137 | 0 |
+| 1e-6 | 133 | **134** | 0 |
+| 1e-9 | 106 | **122** | 0 |
+
+v6.15 solves 17 more cases and loses none. The other 514 solved cases have the same solution, bit for bit.
+
+Per-problem numbers are in [`mm138_results.csv`](mm138_results.csv).
+
+## How a problem counts as solved
+
+The solver must claim a solution within 300 seconds, and both of these checks must agree:
+
+1. **Exact.** The primal residual, dual residual, and duality gap are recomputed from the problem data with error-free products and correctly rounded sums (`TwoProduct` and `math.fsum`).
+2. **Public formula.** The same three numbers from `qpsolvers.Solution` in ordinary double precision.
+
+A wrong claim is a claimed solution that fails either check. The checker shares no code with the solver.
+
+## What changed
+
+Of the problems v6.14 missed at `1e-9`, most were not failed solves. The residuals were already below `1e-9`, and only the gap was above it. With an objective of `1e7`, neighbouring double-precision numbers are `1.9e-9` apart, so a rounded solution meets the gap tolerance only by luck. v6.15 moves single coordinates by a few units in the last place, with exact bookkeeping, until the point meets all three tolerances. See [`core24_finish.cpp`](../../core24_qp/src/core24_finish.cpp).
+
+## Limits
+
+- **This is a development result, not a sealed test.** We used these 138 problems while developing the solver.
+- The public formula rounds, and at `1e-9` its own error can exceed the tolerance. v6.15 therefore generates up to 256 points that are valid in exact arithmetic and returns the first one that the public formula also accepts. If none is accepted, the problem counts as not solved.
+- Of the 16 problems still missed at `1e-9`, several already have a point that is valid in exact arithmetic but fails the public formula. Others, such as BOYD1, BOYD2, CVXQP1_L, and CVXQP3_L, are not converged.
+- On failed solves the new stage adds time: up to 33 seconds on BOYD1.
+- The timings in the CSV come from a machine that was running other jobs. Do not use them to compare speed.
+
+## Setup
+
+AMD EPYC 7R13, 8 vCPU, Ubuntu 24.04, GCC 13.3 with `-O3 -ffp-contract=off`, Python 3.13, numpy 2.5.5, scipy 1.18.1, qpsolvers 4.14.0, one thread per solve, 2026-12-25. Problems: [`maros_meszaros_qpbenchmark`](https://github.com/qpsolvers/maros_meszaros_qpbenchmark).

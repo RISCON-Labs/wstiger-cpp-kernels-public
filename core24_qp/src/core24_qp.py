@@ -125,6 +125,23 @@ def load_core24_lib(lib_path: Optional[str] = None) -> ctypes.CDLL:
     ]
     lib.core24_solve_qp_qpsolvers.restype = ctypes.c_int32
 
+    if hasattr(lib, "core24_finish_open"):
+        lib.core24_finish_open.argtypes = [
+            ctypes.c_int32,
+            _I32P, _I32P, _F64P, _F64P,
+            ctypes.c_int32, _I32P, _I32P, _F64P, _F64P,
+            ctypes.c_int32, _I32P, _I32P, _F64P, _F64P,
+            _F64P, _F64P,
+            ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+            _F64P, _F64P, _F64P, _F64P,
+        ]
+        lib.core24_finish_open.restype = ctypes.c_void_p
+        lib.core24_finish_variant.argtypes = [
+            ctypes.c_void_p, ctypes.c_int32, ctypes.c_double, _F64P, _F64P, _F64P, _F64P, _F64P]
+        lib.core24_finish_variant.restype = ctypes.c_int32
+        lib.core24_finish_close.argtypes = [ctypes.c_void_p]
+        lib.core24_finish_close.restype = None
+
     _LIB_CACHE[key] = lib
     return lib
 
@@ -253,6 +270,8 @@ def _solve_problem_once(
     sol.z_box = zbox_out if (lb is not None or ub is not None) else _EMPTY_F64
     status_str = STATUS_NAMES.get(int(res.status), f"Unknown({res.status})")
 
+    # What the finishing stage needs to know about this pass.
+    tolerances = (s.tol_primal, s.tol_dual, s.tol_gap, s.tol_rel)
     # Fail-closed host-BLAS certification for strict unscaled tolerances (eps_rel == 0):
     # ensures 0 false_solved across Accelerate, OpenBLAS, and MKL even at 1-ULP FP64 boundaries.
     host_rejected = False
@@ -269,6 +288,7 @@ def _solve_problem_once(
     sol.extras = {
         "status": status_str,
         "host_rejected": host_rejected,
+        "tolerances": tolerances,
         "iters": int(res.iters),
         "elapsed_ms": float(res.elapsed_ms),
         "primal_res_internal": float(res.primal_res),
@@ -282,6 +302,114 @@ def _solve_problem_once(
     return sol
 
 
+# Points the finishing stage tries before it gives up, and how far from the tolerances (as a
+# multiple) a point may be for the stage to start at all.
+FINISH_VARIANTS = 256
+FINISH_MAX_RATIO = 1e6
+
+
+def _host_residuals(sol: qpsolvers.Solution) -> Tuple[float, float, float]:
+    """Residuals from the public qpsolvers formulas, computed with this machine's BLAS."""
+    return float(sol.primal_residual()), float(sol.dual_residual()), float(sol.duality_gap())
+
+
+def _finish(
+    problem: qpsolvers.Problem,
+    sol: qpsolvers.Solution,
+    time_limit: Optional[float],
+    lib_path: Optional[str],
+) -> Optional[qpsolvers.Solution]:
+    """Move a nearly solved point by a few units in the last place until it meets the tolerances.
+
+    At 1e-9 the spacing of FP64 numbers near the objective can exceed the tolerance, so a point that
+    solves the problem can still miss the absolute duality gap. The C++ stage tracks both residuals
+    and the gap in double-double arithmetic and returns points that meet all three. This function
+    accepts one only if the public FP64 formulas agree on this machine; otherwise it returns None and
+    records in ``sol.extras["exact_valid"]`` whether a valid point was found.
+    """
+    lib = load_core24_lib(lib_path)
+    tp, td, tg, trel = sol.extras["tolerances"]
+    if trel != 0.0 or not hasattr(lib, "core24_finish_open") or sol.x is None:
+        return None
+    if sol.extras["status"] not in ("Solved", "MaxIters"):
+        return None
+    if not all(np.all(np.isfinite(v)) for v in (sol.x, sol.y, sol.z, sol.z_box)):
+        return None
+    probe = qpsolvers.Solution(problem)
+    probe.found = True
+    probe.x, probe.y, probe.z, probe.z_box = sol.x, sol.y, sol.z, sol.z_box
+    pr, dr, _ = _host_residuals(probe)
+    if not (pr <= FINISH_MAX_RATIO * tp and dr <= FINISH_MAX_RATIO * td):
+        return None
+
+    P, q, G, h, A, b, lb, ub = problem.unpack()
+    keep = []  # arrays whose memory the C call reads
+
+    def f64(v: Any) -> Any:
+        if v is None or np.size(v) == 0:
+            return _NULL_F64P
+        a = np.ascontiguousarray(v, dtype=np.float64).ravel()
+        keep.append(a)
+        return a.ctypes.data_as(_F64P)
+
+    def csc(M: Any) -> Tuple[Any, Any, Any]:
+        if M is None:
+            return _NULL_I32P, _NULL_I32P, _NULL_F64P
+        p, i, x = _to_csc_arrays(M)
+        keep.extend((p, i, x))
+        return p.ctypes.data_as(_I32P), i.ctypes.data_as(_I32P), x.ctypes.data_as(_F64P)
+
+    n = int(np.size(q))
+    m_g = 0 if G is None or h is None else int(np.size(h))
+    m_a = 0 if A is None or b is None else int(np.size(b))
+    limit = 0.0 if time_limit is None or time_limit <= 0 else float(time_limit)
+    t0 = time.perf_counter()
+    handle = lib.core24_finish_open(
+        n, *csc(P), f64(q),
+        m_g, *csc(G if m_g else None), f64(h if m_g else None),
+        m_a, *csc(A if m_a else None), f64(b if m_a else None),
+        f64(lb), f64(ub), tp, td, tg, limit,
+        f64(sol.x), f64(sol.z), f64(sol.y), f64(sol.z_box),
+    )
+    if not handle:
+        return None
+    try:
+        exact_seen = 0
+        for variant in range(FINISH_VARIANTS):
+            left = 0.0 if limit == 0.0 else limit - (time.perf_counter() - t0)
+            if limit > 0.0 and left <= 0.0:
+                break
+            x, z, y = np.zeros(n), np.zeros(m_g), np.zeros(m_a)
+            zb, metrics = np.zeros(n), np.zeros(4)
+            ok = lib.core24_finish_variant(
+                handle, variant, left,
+                x.ctypes.data_as(_F64P), z.ctypes.data_as(_F64P), y.ctypes.data_as(_F64P),
+                zb.ctypes.data_as(_F64P), metrics.ctypes.data_as(_F64P))
+            if not ok:
+                if exact_seen == 0 and variant >= 3:
+                    break
+                continue
+            exact_seen += 1
+            out = qpsolvers.Solution(problem)
+            out.found = True
+            out.x = x
+            out.z = z if m_g else _EMPTY_F64
+            out.y = y if m_a else _EMPTY_F64
+            out.z_box = zb if np.size(sol.z_box) else _EMPTY_F64
+            pr, dr, dg = _host_residuals(out)
+            if pr < tp and dr < td and dg < tg:
+                out.extras = dict(sol.extras)
+                out.extras.update(
+                    status="Solved", finished=True, finish_variant=variant, exact_valid=True,
+                    exact_primal=float(metrics[0]), exact_dual=float(metrics[1]),
+                    exact_gap=float(metrics[2]), finish_ms=1e3 * (time.perf_counter() - t0))
+                return out
+        sol.extras["exact_valid"] = exact_seen > 0
+        return None
+    finally:
+        lib.core24_finish_close(handle)
+
+
 def core24_solve_problem(
     problem: qpsolvers.Problem,
     eps_abs: Optional[float] = None,
@@ -291,21 +419,43 @@ def core24_solve_problem(
     time_limit: Optional[float] = None,
     polish: Optional[bool] = None,
     lib_path: Optional[str] = None,
+    finish: bool = True,
 ) -> qpsolvers.Solution:
-    """Solve a qpsolvers.Problem. The robust pass runs only if the fast answer is not certified."""
+    """Solve a qpsolvers.Problem.
+
+    The robust pass runs only if the fast answer is not certified, and the finishing stage only if
+    both are not. Every answer that needs neither is the same as in v6.14, bit for bit.
+    """
     t0 = time.perf_counter()
     args = (problem, eps_abs, eps_rel, eps_duality_gap_abs, max_iter)
+    limited = time_limit is not None and time_limit > 0
+
+    def left() -> Optional[float]:
+        return float(time_limit) - (time.perf_counter() - t0) if limited else time_limit
+
     sol = _solve_problem_once(*args, time_limit, polish, lib_path, 0)
-    if sol.found or not sol.extras["host_rejected"]:
+    if sol.found:
         return sol
-    left = None if time_limit is None else float(time_limit) - (time.perf_counter() - t0)
-    if left is not None and time_limit > 0 and left <= 0.0:
+    tried = [sol]
+    if sol.extras["host_rejected"]:
+        remaining = left()
+        if limited and remaining <= 0.0:
+            return sol
+        retry = _solve_problem_once(*args, remaining, polish, lib_path, 2)
+        retry.extras["iters"] += sol.extras["iters"]
+        if retry.found:
+            return retry
+        tried.append(retry)
+    if not finish:
         return sol
-    retry = _solve_problem_once(*args, left if time_limit is None or time_limit > 0 else time_limit, polish, lib_path, 2)
-    if not retry.found:
-        return sol
-    retry.extras["iters"] += sol.extras["iters"]
-    return retry
+    for start in tried:
+        remaining = left()
+        if limited and remaining <= 0.0:
+            break
+        done = _finish(problem, start, remaining, lib_path)
+        if done is not None:
+            return done
+    return sol
 
 
 def core24_solve_csc(
