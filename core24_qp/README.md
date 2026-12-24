@@ -40,11 +40,17 @@ v6.15 adds a stage for this case, [`src/core24_finish.cpp`](src/core24_finish.cp
 
 Results on all 138 Maros-Meszaros problems are in [`docs/core24_v615`](../docs/core24_v615/README.md).
 
+## Same bits in every 6.15.x release
+
+v6.15.1 is faster than v6.15.0 and returns the same answers, bit for bit. [`tests/test_core24_golden.cpp`](tests/test_core24_golden.cpp) holds that promise: it solves 1,276 generated cases and compares hashes of the answers with those of v6.15.0. CI runs it with GCC and Clang on Linux x86-64 and with Clang on macOS arm64.
+
+This relies on `-ffp-contract=off`, which the CMake file sets. Answers can still differ between platforms in the last bits when a hard problem reaches the fallback linear solver, because it calls `std::hypot` and math libraries round that differently.
+
 ## Which version was benchmarked
 
 The [30-comparison benchmark](../docs/core24_v612_sota/README.md) was run on v6.12. **v6.14 and v6.15 have not been graded in a sealed run.**
 
-On the 105 benchmark problems at all three tolerances, v6.14 returns the same solutions as v6.12, bit for bit. We checked this on macOS arm64 and Linux x86-64. v6.15 changes no line of the v6.14 solver. We have not measured the speed of either under the benchmark protocol.
+On the 105 benchmark problems at all three tolerances, v6.14 returns the same solutions as v6.12, bit for bit. We checked this on macOS arm64 and Linux x86-64. v6.15 keeps the answers of the v6.14 solver. We have not measured the speed of either under the benchmark protocol.
 
 v6.12 itself is not published. Some of its sparse factorization routines were too close to the LGPL-licensed LDL and CSparse packages in SuiteSparse. v6.14 replaces them with different algorithms so that this directory can be released under MIT or Apache-2.0.
 
@@ -52,7 +58,7 @@ v6.12 itself is not published. Some of its sparse factorization routines were to
 
 ## Limits
 
-- PIQP is faster on many small problems. In the v6.12 benchmark it was faster on 35 to 46 of the 105 problems, depending on machine and tolerance.
+- PIQP is faster on many small problems. In the v6.12 benchmark it was faster on 35 to 46 of the 105 problems, depending on machine and tolerance. On the Maros-Meszaros problems it is [faster on most](../docs/core24_v615/README.md#speed-of-v6151).
 - Convex problems only. Slightly indefinite `P` is tolerated up to a relative `1e-5` (`psd_rel_tol`), which absorbs the rounding in published test files.
 - Single-threaded, `int32` indices, no warm start.
 - Built with GCC and Clang on Linux x86-64 and with Clang on macOS arm64. MSVC is not supported.

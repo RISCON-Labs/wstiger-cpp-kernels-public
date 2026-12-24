@@ -27,9 +27,26 @@ Problems solved, same server, same day, same checker. Each PIQP number is the be
 - The first pair uses the rule below: the gap itself must be under the tolerance. The second pair keeps the residual limits but accepts a gap under 0.1% of the objective (`gap / max(1, |objective|) < 1e-3`), because an absolute gap is a hard test when the objective is large.
 - For the last three rows PIQP was given the same absolute limits, with its relative limits set to 0 and its gap check on.
 - PIQP solves one problem at `1e-9` that v6.15 does not: QSIERRA.
-- **This counts solved problems, not speed.** On small problems PIQP is usually faster. In an earlier run, on problems both solvers solved, the median time of v6.14 was 1.1 to 1.3 times that of PIQP.
+- **This counts solved problems, not speed.** PIQP is faster on most of these problems. See the next section.
 
 Per-problem numbers are in [`piqp_results.csv`](piqp_results.csv).
+
+## Speed of v6.15.1
+
+v6.15.1 changes only how the arithmetic is scheduled. All 552 cases above give the same answer as v6.15.0, bit for bit.
+
+Times were measured on the same server with no other jobs, four processes at a time on separate cores, alternating the three solvers, on the problems v6.15 solves in under 0.4 seconds.
+
+| Tolerance | Problems | Solver time, v6.15.0 / v6.15.1 | Time against PIQP, v6.15.0 | Time against PIQP, v6.15.1 | Faster than PIQP on |
+|---|---:|---:|---:|---:|---:|
+| 1.0 (each solver's own defaults) | 128 | 1.04 | 1.32 | **1.23** | 40 of 128 |
+| 1e-6 | 125 | 1.06 | 1.36 | **1.33** | 30 of 123 |
+
+- All ratios are medians. Below 1.0 in the PIQP columns would mean v6.15 is faster, so **PIQP is still faster on most of these problems.**
+- The gain is uneven. The LISWET problems, POWELL20, QSIERRA, and STADAT2 run 10% to 24% faster. About a dozen problems with only a few variables run up to 12% slower, which is 1 to 6 microseconds. At 1.0, HUESTIS and HUES-MOD also ran about 10% slower.
+- Times include the Python wrappers. At `1e-6` the v6.15 wrapper also checks every answer with the public formula, about 0.1 ms per call. PIQP's does not.
+
+Per-problem times are in [`speed_v6151.csv`](speed_v6151.csv).
 
 ## How a problem counts as solved
 
@@ -51,7 +68,7 @@ Of the problems v6.14 missed at `1e-9`, most were not failed solves. The residua
 - The public formula rounds, and at `1e-9` its own error can exceed the tolerance. v6.15 therefore generates up to 256 points that are valid in exact arithmetic and returns the first one that the public formula also accepts. If none is accepted, the problem counts as not solved.
 - Of the 16 problems still missed at `1e-9`, several already have a point that is valid in exact arithmetic but fails the public formula. Others, such as BOYD1, BOYD2, CVXQP1_L, and CVXQP3_L, are not converged.
 - On failed solves the new stage adds time: up to 33 seconds on BOYD1.
-- The timings in the CSV come from a machine that was running other jobs. Do not use them to compare speed.
+- The timings in `mm138_results.csv` and `piqp_results.csv` come from a machine that was running other jobs. Use `speed_v6151.csv` to compare speed.
 
 ## Setup
 

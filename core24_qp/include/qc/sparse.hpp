@@ -138,8 +138,10 @@ inline Csc transpose(const Csc& A) {
 
 // y += A x  (general A)
 inline void gaxpy(const Csc& A, const double* x, double* y) {
-  for (idx j = 0; j < A.n; ++j)
-    for (idx k = A.p[size_t(j)]; k < A.p[size_t(j) + 1]; ++k) y[A.i[size_t(k)]] += A.x[size_t(k)] * x[j];
+  for (idx j = 0; j < A.n; ++j) {
+    const double xj = x[j];
+    for (idx k = A.p[size_t(j)]; k < A.p[size_t(j) + 1]; ++k) y[A.i[size_t(k)]] += A.x[size_t(k)] * xj;
+  }
 }
 // y += A' x
 inline void gatxpy(const Csc& A, const double* x, double* y) {
@@ -149,14 +151,23 @@ inline void gatxpy(const Csc& A, const double* x, double* y) {
     y[j] += s;
   }
 }
-// y += S x where S is symmetric, stored as upper triangle.
+// y += S x where S is symmetric, stored as upper triangle. Rows ascend, so a diagonal entry is the last
+// of its column, and y[j] can stay in a register while column j is read.
 inline void symv_upper(const Csc& U, const double* x, double* y) {
-  for (idx j = 0; j < U.n; ++j)
-    for (idx k = U.p[size_t(j)]; k < U.p[size_t(j) + 1]; ++k) {
+  for (idx j = 0; j < U.n; ++j) {
+    const idx beg = U.p[size_t(j)], end = U.p[size_t(j) + 1];
+    const idx diag = (end > beg && U.i[size_t(end - 1)] == j) ? end - 1 : end;
+    const double xj = x[j];
+    double yj = y[j];
+    for (idx k = beg; k < diag; ++k) {
       const idx r = U.i[size_t(k)];
-      y[r] += U.x[size_t(k)] * x[j];
-      if (r != j) y[j] += U.x[size_t(k)] * x[r];
+      const double v = U.x[size_t(k)];
+      y[r] += v * xj;
+      yj += v * x[r];
     }
+    if (diag < end) yj += U.x[size_t(diag)] * xj;
+    y[j] = yj;
+  }
 }
 
 // Upper triangle of P A P' where perm[new] = old.

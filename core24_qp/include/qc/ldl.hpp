@@ -292,6 +292,7 @@ class Ldl {
  public:
   static constexpr idx kMaxSnWidth = 128;
   static constexpr idx kPanelBlock = 16;
+  static constexpr size_t kMaxJoin = 4;  // columns of equal structure per pass of the simplicial kernels
   static constexpr idx kMcRows = 128;  // L1/L2 row block size for packed 8x4 microkernel (multiple of 8)
 
   Ldl() = default;
@@ -301,7 +302,8 @@ class Ldl {
   Ldl& operator=(Ldl&& o) noexcept = default;
 
   // K: symmetric matrix as upper triangle.
-  void analyze(const Csc& K, const LdlOptions& opt = {}) {
+  // `amd`: amd_order(K), when the caller has it already.
+  void analyze(const Csc& K, const LdlOptions& opt = {}, const std::vector<idx>* amd = nullptr) {
     validate_csc(K, true);
     if (!(opt.pivot_eps > 0.0) || !std::isfinite(opt.pivot_eps))
       throw std::invalid_argument("ldl: pivot_eps must be finite and positive");
@@ -319,7 +321,7 @@ class Ldl {
       case Ordering::Natural: init_perm = natural_order(K.n); break;
       case Ordering::Rcm: init_perm = rcm_order(K); break;
       case Ordering::MinDegree: init_perm = min_degree_order(K); break;
-      case Ordering::Amd: init_perm = amd_order(K); break;
+      case Ordering::Amd: init_perm = amd ? *amd : amd_order(K); break;
     }
     if (!size_matches_idx(init_perm.size(), next.n_))
       throw std::runtime_error("ldl: ordering returned wrong permutation size");
@@ -416,15 +418,15 @@ class Ldl {
     if (Kx.size() != map_.size())
       throw std::invalid_argument("ldl: Kx size mismatch in factor_fast");
     validate_signs_size(signs.size(), n_);
-    for (double v : Kx)
-      if (!std::isfinite(v)) return false;
+    bool finite = true;
+    for (double v : Kx) finite &= std::isfinite(v);
+    if (!finite) return false;
 
     if (ws_Cx_.size() != C_.x.size()) ws_Cx_.resize(C_.x.size());
     if (ws_sign_.size() != size_t(n_)) ws_sign_.resize(size_t(n_));
     if (ws_D_.size() != size_t(n_)) ws_D_.resize(size_t(n_));
 
-    std::fill(ws_Cx_.begin(), ws_Cx_.end(), 0.0);
-    const size_t nnz_k = Kx.size();
+    const size_t nnz_k = Kx.size();  // map_ is a permutation, so every entry of ws_Cx_ is written
     for (size_t k = 0; k < nnz_k; ++k) ws_Cx_[size_t(map_[k])] = Kx[k];
 
     if (signs.empty()) {
@@ -883,11 +885,56 @@ class Ldl {
     for (size_t r = 0; r < nu; ++r) row_ptr_[r + 1] += row_ptr_[r];
     row_ref_.assign(total_L_nnz_, RowRef{});
     std::vector<size_t> fill_row(row_ptr_.begin(), row_ptr_.end() - 1);
-    for (idx k : col_at) {
+    // Column b, visited right after column a, can share a pass with it when a holds the rows of b and at
+    // most b itself in front of them. In every row of b the two references are then neighbours.
+    const auto continues = [&](idx a, idx b) {
+      const auto rows = L_i_.begin();
+      auto a_beg = rows + ptrdiff_t(L_p_[size_t(a)]), a_end = rows + ptrdiff_t(L_p_[size_t(a) + 1]);
+      if (a_beg != a_end && *a_beg == b) ++a_beg;
+      return std::equal(a_beg, a_end, rows + ptrdiff_t(L_p_[size_t(b)]), rows + ptrdiff_t(L_p_[size_t(b) + 1]));
+    };
+    for (size_t at_rank = 0; at_rank < nu; ++at_rank) {
+      const idx k = col_at[at_rank];
+      const idx width = (at_rank > 0 && continues(col_at[at_rank - 1], k)) ? 0 : 1;  // 0: joins the previous one
       const size_t stop = L_p_[size_t(k) + 1];
       for (size_t at = L_p_[size_t(k)]; at < stop; ++at)
-        row_ref_[fill_row[size_t(L_i_[at])]++] = RowRef{at, stop, k};
+        row_ref_[fill_row[size_t(L_i_[at])]++] = RowRef{at, stop, k, width};
     }
+    for (size_t r = 0; r < nu; ++r) {
+      for (size_t q = row_ptr_[r], next = q; q < row_ptr_[r + 1]; q = next) {
+        const size_t limit = row_ref_[q].stop - row_ref_[q].at > 4 ? kMaxJoin : 1;  // short tails gain nothing
+        do ++next; while (next < row_ptr_[r + 1] && next - q < limit && row_ref_[next].width == 0);
+        row_ref_[q].width = idx(next - q);
+      }
+    }
+
+    // Reordered triangular solves pay off in between: tiny factors do not earn back the setup, and large
+    // ones lose more to scattered memory access than they gain.
+    reorder_solves_ = total_L_nnz_ >= 128 && total_L_nnz_ < 32768;
+    if (!reorder_solves_) return;
+
+    // The same rows with their columns in ascending order, for forward substitution.
+    row_at_.assign(total_L_nnz_, 0);
+    row_col_.assign(total_L_nnz_, 0);
+    fill_row.assign(row_ptr_.begin(), row_ptr_.end() - 1);
+    for (idx j = 0; j < n_; ++j) {
+      for (size_t at = L_p_[size_t(j)]; at < L_p_[size_t(j) + 1]; ++at) {
+        const size_t q = fill_row[size_t(L_i_[at])]++;
+        row_at_[q] = at;
+        row_col_[q] = j;
+      }
+    }
+
+    // Columns by depth in the elimination tree, roots first. Backward substitution needs only the
+    // ancestors of a column, so columns of equal depth are independent and can overlap in the CPU.
+    std::vector<idx> depth(nu, 0), level_ptr(nu + 1, 0);
+    for (size_t v = nu; v-- > 0;) {
+      if (parent_[v] >= 0) depth[v] = depth[size_t(parent_[v])] + 1;
+      ++level_ptr[size_t(depth[v]) + 1];
+    }
+    for (size_t d = 0; d < nu; ++d) level_ptr[d + 1] += level_ptr[d];
+    by_depth_.assign(nu, 0);
+    for (size_t v = nu; v-- > 0;) by_depth_[size_t(level_ptr[size_t(depth[v])]++)] = idx(v);
   }
 
   // Flat-CSR O(n + nnz) precomputation of destination offset in sn_val_ for every entry of C_.
@@ -966,6 +1013,28 @@ class Ldl {
     ws_dd_.assign(nu, {0.0, 0.0});
   }
 
+  // dst[rows[i]] -= from[0][i] * mult[0], then from[1][i] * mult[1], ...: the same operations in the same
+  // order for every entry as one pass per column, with one load and one store of dst.
+  template <int W>
+  static void subtract_pass(const idx* rows, size_t len, const double* const* from, const double* mult, double* dst) {
+    const double* f[W];
+    double m[W];
+    for (int t = 0; t < W; ++t) { f[t] = from[t]; m[t] = mult[t]; }
+    for (size_t i = 0; i < len; ++i) {
+      double v = dst[rows[i]];
+      for (int t = 0; t < W; ++t) v -= f[t][i] * m[t];
+      dst[rows[i]] = v;
+    }
+  }
+  static void subtract_joined(idx width, const idx* rows, size_t len, const double* const* from, const double* mult,
+                              double* dst) {
+    switch (width) {
+      case 2: return subtract_pass<2>(rows, len, from, mult, dst);
+      case 3: return subtract_pass<3>(rows, len, from, mult, dst);
+      default: return subtract_pass<4>(rows, len, from, mult, dst);
+    }
+  }
+
   // Left-looking simplicial LDL', one column at a time. Comparing column c of K = L D L' gives
   //   D(c)        = K(c,c) - sum_{k<c} L(c,k) U(c,k),
   //   U(r,c)      = K(r,c) - sum_{k<c} U(r,k) L(c,k)    for r > c,   with U = L D,
@@ -996,13 +1065,26 @@ class Ldl {
         col[low_row_[size_t(e)]] = k_val[low_src_[size_t(e)]];
 
       const RowRef* const refs_end = row_ref_.data() + row_ptr_[cu + 1];
-      for (const RowRef* ref = row_ref_.data() + row_ptr_[cu]; ref != refs_end; ++ref) {
-        const double unscaled = l_val[ref->at];
-        const double mult = unscaled / pivots[ref->col];
-        l_val[ref->at] = mult;
-        pivot -= mult * unscaled;
-        for (size_t below = ref->at + 1; below < ref->stop; ++below)
-          col[l_row[below]] -= l_val[below] * mult;
+      for (const RowRef* ref = row_ref_.data() + row_ptr_[cu]; ref != refs_end; ref += ref->width) {
+        if (ref->width == 1) {
+          const double unscaled = l_val[ref->at];
+          const double m = unscaled / pivots[ref->col];
+          l_val[ref->at] = m;
+          pivot -= m * unscaled;
+          for (size_t below = ref->at + 1; below < ref->stop; ++below) col[l_row[below]] -= l_val[below] * m;
+          continue;
+        }
+        double mult[kMaxJoin];
+        const double* below[kMaxJoin];
+        for (idx t = 0; t < ref->width; ++t) {
+          double& entry = l_val[ref[t].at];
+          const double unscaled = entry;
+          mult[t] = unscaled / pivots[ref[t].col];
+          entry = mult[t];
+          pivot -= mult[t] * unscaled;
+          below[t] = &entry + 1;
+        }
+        subtract_joined(ref->width, l_row + ref->at + 1, ref->stop - ref->at - 1, below, mult, col);
       }
 
       // Every entry of L passes through the pivot of its own row, so one test per column also
@@ -1729,13 +1811,25 @@ class Ldl {
     const double* Lx = L_x_.data();
     const double* Dv = D_.data();
     double* wv = w.data();
-    for (idx j = 0; j < n_; ++j) {
-      const double wj = wv[j];
-      const size_t p0 = Lp[j], p1 = Lp[j + 1];
-      for (size_t p = p0; p < p1; ++p) wv[Li[p]] -= Lx[p] * wj;
+    // Both forms subtract the columns from every entry in ascending order. Short rows are faster with their
+    // sum in a register, long ones by columns, where consecutive operations do not wait for each other.
+    if (reorder_solves_ && total_L_nnz_ < 8 * size_t(n_)) {
+      for (idx i = 0; i < n_; ++i) {
+        double acc = wv[i];
+        const size_t q1 = row_ptr_[size_t(i) + 1];
+        for (size_t q = row_ptr_[size_t(i)]; q < q1; ++q) acc -= Lx[row_at_[q]] * wv[row_col_[q]];
+        wv[i] = acc;
+      }
+    } else {
+      for (idx j = 0; j < n_; ++j) {
+        const double wj = wv[j];
+        const size_t p1 = Lp[j + 1];
+        for (size_t p = Lp[j]; p < p1; ++p) wv[Li[p]] -= Lx[p] * wj;
+      }
     }
     for (idx j = 0; j < n_; ++j) wv[j] /= Dv[j];
-    for (idx j = n_ - 1; j >= 0; --j) {
+    for (idx t = 0; t < n_; ++t) {
+      const idx j = reorder_solves_ ? by_depth_[size_t(t)] : n_ - 1 - t;
       double acc = wv[j];
       const size_t p0 = Lp[j], p1 = Lp[j + 1];
       for (size_t p = p0; p < p1; ++p) acc -= Lx[p] * wv[Li[p]];
@@ -1874,11 +1968,16 @@ class Ldl {
   std::vector<size_t> L_p_;
   std::vector<idx> L_i_;
   std::vector<double> L_x_;
-  // One nonzero L(row, col): its place in L_x_ and the end of its column.
-  struct RowRef { size_t at = 0, stop = 0; idx col = 0; };
+  // One nonzero L(row, col): its place in L_x_ and the end of its column. The first of `width` references
+  // whose columns hold the same rows from here on is processed together with the others.
+  struct RowRef { size_t at = 0, stop = 0; idx col = 0, width = 1; };
   std::vector<size_t> row_ptr_;
   std::vector<RowRef> row_ref_;
   std::vector<idx> diag_src_, low_ptr_, low_row_, low_src_;
+  // Filled only when reorder_solves_ is set.
+  bool reorder_solves_ = false;
+  std::vector<size_t> row_at_;
+  std::vector<idx> row_col_, by_depth_;
 
   // Supernode symbolic & numeric storage (used when use_simplicial_ == false)
   size_t total_L_nnz_ = 0;

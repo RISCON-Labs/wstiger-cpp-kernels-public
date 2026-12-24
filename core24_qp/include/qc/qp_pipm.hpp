@@ -123,13 +123,141 @@ inline double plain_dot(const std::vector<double>& a, const std::vector<double>&
   return pairwise_dot(a, b);
 }
 
+// Clang's cost model keeps loops with divisions scalar on two-lane targets, although vector code is faster
+// there. Only for loops whose iterations are independent, so the results are the same either way.
+#if defined(__clang__) && !defined(__OPTIMIZE_SIZE__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wpass-failed"  // sanitizer builds cannot follow the hint
+#define QC_VECTORIZE _Pragma("clang loop vectorize(enable)")
+#else
+#define QC_VECTORIZE
+#endif
+
+// Largest |v[i]|, NaN entries ignored; four independent lanes, the maximum does not depend on the order.
 inline double vec_inf_norm(const std::vector<double>& v) {
-  double m = 0.0;
-  for (double x : v) {
-    const double ax = std::fabs(x);
+  double lane[4] = {0.0, 0.0, 0.0, 0.0};
+  const double* const x = v.data();
+  const size_t len = v.size(), whole = len - len % 4;
+  for (size_t i = 0; i < whole; i += 4) {
+    for (size_t k = 0; k < 4; ++k) {
+      const double ax = std::fabs(x[i + k]);
+      lane[k] = ax > lane[k] ? ax : lane[k];
+    }
+  }
+  double m = std::max(std::max(lane[0], lane[1]), std::max(lane[2], lane[3]));
+  for (size_t i = whole; i < len; ++i) {
+    const double ax = std::fabs(x[i]);
     if (ax > m) m = ax;
   }
   return m;
+}
+
+// Largest step a in [0, 1] with v + a dv >= 0. The minimum of a set does not depend on the order: a NaN
+// ratio never compares smaller, and a zero of either sign leaves as +0.0. Entries without a bound keep
+// dv = 0 and never limit the step.
+inline double max_step(const std::vector<double>& v, const std::vector<double>& dv) {
+  double lane[4] = {1.0, 1.0, 1.0, 1.0};
+  const double* const x = v.data();
+  const double* const dx = dv.data();
+  const size_t len = v.size(), whole = len - len % 4;
+  for (size_t i = 0; i < whole; i += 4) {
+    for (size_t k = 0; k < 4; ++k) {
+      const double ratio = -x[i + k] / dx[i + k];
+      const double least = ratio < lane[k] ? ratio : lane[k];
+      lane[k] = dx[i + k] < 0.0 ? least : lane[k];
+    }
+  }
+  double a = std::min(std::min(lane[0], lane[1]), std::min(lane[2], lane[3]));
+  for (size_t i = whole; i < len; ++i)
+    if (dx[i] < 0.0) a = std::min(a, -x[i] / dx[i]);
+  return std::max(0.0, a);
+}
+
+// Loops over one side of a family of bounds: slack s, multiplier z, residual r, complementarity target c.
+// z is zero exactly where this side has no bound (elsewhere it starts at 1 or more and is floored above
+// zero, or is NaN); such entries keep their values, and their steps and targets are zero.
+
+// rhs += (z r - c) / den for an upper bound, (c - z r) / den for a lower one.
+template <bool Upper>
+inline void add_bound_rhs(size_t len, const double* z, const double* r, const double* c, const double* den,
+                          double* __restrict__ rhs) {
+  QC_VECTORIZE
+  for (size_t i = 0; i < len; ++i) {
+    const double term = (Upper ? z[i] * r[i] - c[i] : c[i] - z[i] * r[i]) / den[i];
+    const double sum = rhs[i] + term;
+    rhs[i] = z[i] != 0.0 ? sum : rhs[i];
+  }
+}
+
+// Step of z for the step dx of the bounded quantity.
+template <bool Upper>
+inline void multiplier_steps(size_t len, const double* z, const double* r, const double* c, const double* den,
+                             const double* dx, double* __restrict__ dz) {
+  QC_VECTORIZE
+  for (size_t i = 0; i < len; ++i) {
+    const double dzi = (z[i] * ((Upper ? dx[i] : -dx[i]) - r[i]) + c[i]) / den[i];
+    dz[i] = z[i] != 0.0 ? dzi : 0.0;
+  }
+}
+
+// Step of s for the steps of dx and z, in the form that is stable for z >= s or for z < s.
+template <bool Upper>
+inline void slack_steps(size_t len, const double* s, const double* z, const double* r, const double* c, double dlt,
+                        const double* dx, const double* dz, double* __restrict__ ds) {
+  QC_VECTORIZE
+  for (size_t i = 0; i < len; ++i) {
+    const double by_z = (c[i] - s[i] * dz[i]) / z[i];
+    const double by_x = r[i] - (Upper ? dx[i] : -dx[i]) + dlt * dz[i];
+    const double dsi = z[i] >= s[i] ? by_z : by_x;
+    ds[i] = z[i] != 0.0 ? dsi : 0.0;
+  }
+}
+
+// c = -s z - w clamp(ds dz, -cap, cap) + sig_mu
+inline void corrector_target(size_t len, const double* s, const double* z, const double* ds, const double* dz,
+                             double w, double cap, double sig_mu, double* __restrict__ c) {
+  QC_VECTORIZE
+  for (size_t i = 0; i < len; ++i) {
+    const double p = ds[i] * dz[i];
+    const double clamped = p < -cap ? -cap : (cap < p ? cap : p);
+    const double ci = -s[i] * z[i] - w * (w != 0.0 ? clamped : 0.0) + sig_mu;
+    c[i] = z[i] != 0.0 ? ci : 0.0;
+  }
+}
+
+// Moves products (s + ap ds)(z + ad dz) outside [0.1, 10] target towards that interval.
+inline void centrality_target(size_t len, const double* s, const double* ds, const double* z, const double* dz,
+                              double ap, double ad, double target, double* __restrict__ c) {
+  const double lo = 0.1 * target, hi = 10.0 * target;
+  QC_VECTORIZE
+  for (size_t i = 0; i < len; ++i) {
+    const double v = (s[i] + ap * ds[i]) * (z[i] + ad * dz[i]);
+    const double raise = std::min(lo - v, 10.0 * target);
+    const double lower = std::max(hi - v, -0.5 * target);
+    const double ci = v < lo ? raise : (v > hi ? lower : 0.0);
+    c[i] = z[i] != 0.0 ? ci : 0.0;
+  }
+}
+
+// v = max(floor, v + a dv) for a slack or a multiplier. Without a bound a slack stays 1 because dv = 0.
+inline void advance_positive(double a, const std::vector<double>& dv, double floor, std::vector<double>& v) {
+  const double* const d = dv.data();
+  double* const x = v.data();
+  const size_t len = v.size();
+  QC_VECTORIZE
+  for (size_t i = 0; i < len; ++i) {
+    const double next = std::max(floor, x[i] + a * d[i]);
+    x[i] = x[i] != 0.0 ? next : x[i];
+  }
+}
+
+#if defined(__clang__) && !defined(__OPTIMIZE_SIZE__)
+#pragma clang diagnostic pop
+#endif
+#undef QC_VECTORIZE
+
+inline void sum_into(const std::vector<double>& a, const std::vector<double>& b, std::vector<double>& out) {
+  for (size_t i = 0; i < out.size(); ++i) out[i] = a[i] + b[i];
 }
 
 inline double vec_l2_norm(const std::vector<double>& v) {
@@ -296,6 +424,7 @@ inline bool detect_nonconvex_certified(const Csc& P_upper, Ordering ordering, do
   // if zero pivots are regularized (every D[k] >= 1e-13 * scale_P > 0), P is provably strictly PD (hence PSD)!
   // If negative raw pivots appear, attempt immediate witness certification; otherwise fall through to
   // exact zero-pivot-aware simplicial checker below (preserves 100% of rank-deficient leak detection).
+  std::vector<idx> amd;  // amd_order(P_upper), shared by the two checks below
   if (all_pos_diag) {
     try {
       Ldl ldl_psd;
@@ -305,7 +434,8 @@ inline bool detect_nonconvex_certified(const Csc& P_upper, Ordering ordering, do
       lpo.pivot_eps = 1e-13 * scale_P;
       lpo.pivot_delta = 1e-11 * scale_P;
       lpo.refine_steps = 0;
-      ldl_psd.analyze(P_upper, lpo);
+      if (lpo.ordering == Ordering::Amd) amd = amd_order(P_upper);
+      ldl_psd.analyze(P_upper, lpo, amd.empty() ? nullptr : &amd);
       if (ldl_psd.factor_fast(P_upper.x, {}, lpo.pivot_eps, lpo.pivot_delta)) {
         if (ldl_psd.regularized() == 0) return false;
         const auto& negs = ldl_psd.negative_raw_pivots();
@@ -328,7 +458,7 @@ inline bool detect_nonconvex_certified(const Csc& P_upper, Ordering ordering, do
     case Ordering::Natural: perm = natural_order(n); break;
     case Ordering::Rcm: perm = rcm_order(P_upper); break;
     case Ordering::MinDegree: perm = min_degree_order(P_upper); break;
-    case Ordering::Amd: perm = amd_order(P_upper); break;
+    case Ordering::Amd: perm = amd.empty() ? amd_order(P_upper) : std::move(amd); break;
   }
   Csc C = permute_upper(P_upper, perm);
 
@@ -1775,38 +1905,24 @@ inline PipmResult solve_qp_pipm_pass(
   std::vector<double> w_gu(size_t(m_g), 0.0), w_gl(size_t(m_g), 0.0);
   // Precomputed per-iteration sqrt denominators for 1-sided/2-sided inequality RHS (eliminates repeated std::sqrt!)
   std::vector<double> denom_g_c(size_t(m_g), 1.0), fac_g_two(size_t(m_g), 1.0);
+  std::vector<double> den_bu(size_t(n), 1.0), den_bl(size_t(n), 1.0);  // s + delta z of the box bounds
+  const std::vector<double> zeros(size_t(std::max(n, m_g)), 0.0);
 
   std::vector<double> best_x(size_t(n_orig), 0.0), best_y(size_t(m_orig), 0.0);
   std::vector<double> best_xs, best_nus, best_zgus, best_zgls, best_sgus, best_sgls, best_zbus, best_zbls, best_sbus, best_sbls;
   double best_score = std::numeric_limits<double>::infinity();
   detail::UnscaledMetrics best_met;
 
-  auto max_step_vec = [](const std::vector<double>& v, const std::vector<double>& dv,
-                         const std::vector<char>& mask) -> double {
-    double a = 1.0;
-    const size_t len = v.size();
-    for (size_t i = 0; i < len; ++i) {
-      if (!mask[i]) continue;
-      if (dv[i] < 0.0) {
-        const double cand = -v[i] / dv[i];
-        if (cand < a) a = cand;
-      }
-    }
-    return std::max(0.0, a);
-  };
 
   auto compute_step_lengths = [&](const Step& st, double& o_ap, double& o_ad) {
     o_ap = 1.0; o_ad = 1.0;
-    if (m_g > 0) {
-      o_ap = std::min(o_ap, max_step_vec(sgus, st.dsgu, has_gu));
-      o_ap = std::min(o_ap, max_step_vec(sgls, st.dsgl, has_gl));
-      o_ad = std::min(o_ad, max_step_vec(zgus, st.dzgu, has_gu));
-      o_ad = std::min(o_ad, max_step_vec(zgls, st.dzgl, has_gl));
-    }
-    o_ap = std::min(o_ap, max_step_vec(sbus, st.dsbu, has_ub));
-    o_ap = std::min(o_ap, max_step_vec(sbls, st.dsbl, has_lb));
-    o_ad = std::min(o_ad, max_step_vec(zbus, st.dzbu, has_ub));
-    o_ad = std::min(o_ad, max_step_vec(zbls, st.dzbl, has_lb));
+    const auto limit = [](double& a, const std::vector<double>& v, const std::vector<double>& dv) {
+      a = std::min(a, detail::max_step(v, dv));
+    };
+    if (n_gu > 0) { limit(o_ap, sgus, st.dsgu); limit(o_ad, zgus, st.dzgu); }
+    if (n_gl > 0) { limit(o_ap, sgls, st.dsgl); limit(o_ad, zgls, st.dzgl); }
+    if (n_bu > 0) { limit(o_ap, sbus, st.dsbu); limit(o_ad, zbus, st.dzbu); }
+    if (n_bl > 0) { limit(o_ap, sbls, st.dsbl); limit(o_ad, zbls, st.dzbl); }
   };
 
   auto solve_prox_dir = [&](double res_w,
@@ -1819,20 +1935,14 @@ inline PipmResult solve_qp_pipm_pass(
                             double fp64_tol_override = 0.0) -> bool {
     const double dlt = cur_delta;
     const bool has_res = (res_w != 0.0);
-    for (idx j = 0; j < n; ++j) {
-      double rj = has_res ? rx[size_t(j)] : 0.0;
-      if (has_ub[size_t(j)]) {
-        const double denom = sbus[size_t(j)] + dlt * zbus[size_t(j)];
-        const double rbu_j = has_res ? rbu[size_t(j)] : 0.0;
-        rj += (zbus[size_t(j)] * rbu_j - c_bu[size_t(j)]) / denom;
-      }
-      if (has_lb[size_t(j)]) {
-        const double denom = sbls[size_t(j)] + dlt * zbls[size_t(j)];
-        const double rbl_j = has_res ? rbl[size_t(j)] : 0.0;
-        rj += (c_bl[size_t(j)] - zbls[size_t(j)] * rbl_j) / denom;
-      }
-      rhs[size_t(j)] = rj;
-    }
+    const double* const r_bu = has_res ? rbu.data() : zeros.data();
+    const double* const r_bl = has_res ? rbl.data() : zeros.data();
+    const double* const r_gu = has_res ? rgu.data() : zeros.data();
+    const double* const r_gl = has_res ? rgl.data() : zeros.data();
+    if (has_res) std::copy(rx.begin(), rx.end(), rhs.begin());
+    else std::fill(rhs.begin(), rhs.begin() + n, 0.0);
+    if (n_bu > 0) detail::add_bound_rhs<true>(size_t(n), zbus.data(), r_bu, c_bu.data(), den_bu.data(), rhs.data());
+    if (n_bl > 0) detail::add_bound_rhs<false>(size_t(n), zbls.data(), r_bl, c_bl.data(), den_bl.data(), rhs.data());
     if (has_res) {
       for (idx i = 0; i < m_eq; ++i) rhs[size_t(n + i)] = re[size_t(i)];
     } else {
@@ -1842,19 +1952,19 @@ inline PipmResult solve_qp_pipm_pass(
       const bool hu = (has_gu[size_t(i)] != 0);
       const bool hl = (has_gl[size_t(i)] != 0);
       if (hu && !hl) {
-        const double rgu_i = has_res ? rgu[size_t(i)] : 0.0;
+        const double rgu_i = r_gu[i];
         rhs[size_t(n + m_eq + i)] = gamma_g[size_t(i)] * rgu_i - c_gu[size_t(i)] / denom_g_c[size_t(i)];
       } else if (!hu && hl) {
-        const double rgl_i = has_res ? rgl[size_t(i)] : 0.0;
+        const double rgl_i = r_gl[i];
         rhs[size_t(n + m_eq + i)] = -gamma_g[size_t(i)] * rgl_i + c_gl[size_t(i)] / denom_g_c[size_t(i)];
       } else {
         double bz = 0.0;
         if (hu) {
-          const double rgu_i = has_res ? rgu[size_t(i)] : 0.0;
+          const double rgu_i = r_gu[i];
           bz += (c_gu[size_t(i)] - zgus[size_t(i)] * rgu_i) / (sgus[size_t(i)] + dlt * zgus[size_t(i)]);
         }
         if (hl) {
-          const double rgl_i = has_res ? rgl[size_t(i)] : 0.0;
+          const double rgl_i = r_gl[i];
           bz -= (c_gl[size_t(i)] - zgls[size_t(i)] * rgl_i) / (sgls[size_t(i)] + dlt * zgls[size_t(i)]);
         }
         rhs[size_t(n + m_eq + i)] = -fac_g_two[size_t(i)] * bz;
@@ -1873,60 +1983,36 @@ inline PipmResult solve_qp_pipm_pass(
         const bool hu = (has_gu[size_t(i)] != 0);
         const bool hl = (has_gl[size_t(i)] != 0);
         const double dz_net = gamma_g[size_t(i)] * sol[size_t(n + m_eq + i)];
-        const double rgu_i = (has_res && hu) ? rgu[size_t(i)] : 0.0;
-        const double rgl_i = (has_res && hl) ? rgl[size_t(i)] : 0.0;
         if (hu && !hl) {
-          const double dzu = dz_net;
-          out.dzgu[size_t(i)] = dzu;
-          out.dsgu[size_t(i)] = (zgus[size_t(i)] >= sgus[size_t(i)])
-                                    ? ((c_gu[size_t(i)] - sgus[size_t(i)] * dzu) / zgus[size_t(i)])
-                                    : (rgu_i - Gdx[size_t(i)] + dlt * dzu);
+          out.dzgu[size_t(i)] = dz_net;
         } else if (!hu && hl) {
-          const double dzl = -dz_net;
-          out.dzgl[size_t(i)] = dzl;
-          out.dsgl[size_t(i)] = (zgls[size_t(i)] >= sgls[size_t(i)])
-                                    ? ((c_gl[size_t(i)] - sgls[size_t(i)] * dzl) / zgls[size_t(i)])
-                                    : (rgl_i + Gdx[size_t(i)] + dlt * dzl);
+          out.dzgl[size_t(i)] = -dz_net;
         } else {
           double dzu = 0.0, dzl = 0.0;
           if (w_gu[size_t(i)] >= w_gl[size_t(i)]) {
-            dzl = (zgls[size_t(i)] * (-Gdx[size_t(i)] - rgl_i) + c_gl[size_t(i)]) / (sgls[size_t(i)] + dlt * zgls[size_t(i)]);
+            dzl = (zgls[size_t(i)] * (-Gdx[size_t(i)] - r_gl[i]) + c_gl[size_t(i)]) / (sgls[size_t(i)] + dlt * zgls[size_t(i)]);
             dzu = dz_net + dzl;
           } else {
-            dzu = (zgus[size_t(i)] * (Gdx[size_t(i)] - rgu_i) + c_gu[size_t(i)]) / (sgus[size_t(i)] + dlt * zgus[size_t(i)]);
+            dzu = (zgus[size_t(i)] * (Gdx[size_t(i)] - r_gu[i]) + c_gu[size_t(i)]) / (sgus[size_t(i)] + dlt * zgus[size_t(i)]);
             dzl = dzu - dz_net;
           }
           out.dzgu[size_t(i)] = dzu;
           out.dzgl[size_t(i)] = dzl;
-          out.dsgu[size_t(i)] = (zgus[size_t(i)] >= sgus[size_t(i)])
-                                    ? ((c_gu[size_t(i)] - sgus[size_t(i)] * dzu) / zgus[size_t(i)])
-                                    : (rgu_i - Gdx[size_t(i)] + dlt * dzu);
-          out.dsgl[size_t(i)] = (zgls[size_t(i)] >= sgls[size_t(i)])
-                                    ? ((c_gl[size_t(i)] - sgls[size_t(i)] * dzl) / zgls[size_t(i)])
-                                    : (rgl_i + Gdx[size_t(i)] + dlt * dzl);
         }
       }
+      if (n_gu > 0)
+        detail::slack_steps<true>(size_t(m_g), sgus.data(), zgus.data(), r_gu, c_gu.data(), dlt, Gdx.data(), out.dzgu.data(), out.dsgu.data());
+      if (n_gl > 0)
+        detail::slack_steps<false>(size_t(m_g), sgls.data(), zgls.data(), r_gl, c_gl.data(), dlt, Gdx.data(), out.dzgl.data(), out.dsgl.data());
     }
 
-    for (idx j = 0; j < n; ++j) {
-      if (has_ub[size_t(j)]) {
-        const double rbu_j = has_res ? rbu[size_t(j)] : 0.0;
-        const double dzu = (zbus[size_t(j)] * (out.dx[size_t(j)] - rbu_j) + c_bu[size_t(j)]) /
-                           (sbus[size_t(j)] + dlt * zbus[size_t(j)]);
-        out.dzbu[size_t(j)] = dzu;
-        out.dsbu[size_t(j)] = (zbus[size_t(j)] >= sbus[size_t(j)])
-                                  ? ((c_bu[size_t(j)] - sbus[size_t(j)] * dzu) / zbus[size_t(j)])
-                                  : (rbu_j - out.dx[size_t(j)] + dlt * dzu);
-      }
-      if (has_lb[size_t(j)]) {
-        const double rbl_j = has_res ? rbl[size_t(j)] : 0.0;
-        const double dzl = (zbls[size_t(j)] * (-out.dx[size_t(j)] - rbl_j) + c_bl[size_t(j)]) /
-                           (sbls[size_t(j)] + dlt * zbls[size_t(j)]);
-        out.dzbl[size_t(j)] = dzl;
-        out.dsbl[size_t(j)] = (zbls[size_t(j)] >= sbls[size_t(j)])
-                                  ? ((c_bl[size_t(j)] - sbls[size_t(j)] * dzl) / zbls[size_t(j)])
-                                  : (rbl_j + out.dx[size_t(j)] + dlt * dzl);
-      }
+    if (n_bu > 0) {
+      detail::multiplier_steps<true>(size_t(n), zbus.data(), r_bu, c_bu.data(), den_bu.data(), out.dx.data(), out.dzbu.data());
+      detail::slack_steps<true>(size_t(n), sbus.data(), zbus.data(), r_bu, c_bu.data(), dlt, out.dx.data(), out.dzbu.data(), out.dsbu.data());
+    }
+    if (n_bl > 0) {
+      detail::multiplier_steps<false>(size_t(n), zbls.data(), r_bl, c_bl.data(), den_bl.data(), out.dx.data(), out.dzbl.data());
+      detail::slack_steps<false>(size_t(n), sbls.data(), zbls.data(), r_bl, c_bl.data(), dlt, out.dx.data(), out.dzbl.data(), out.dsbl.data());
     }
 
     compute_step_lengths(out, o_ap, o_ad);
@@ -2053,15 +2139,13 @@ inline PipmResult solve_qp_pipm_pass(
         if (has_ub[size_t(j)]) rj -= zbus[size_t(j)];
         if (has_lb[size_t(j)]) rj += zbls[size_t(j)];
         rx[size_t(j)] = rj;
-        dr_s = std::max(dr_s, std::fabs(rj));
       }
+      dr_s = detail::vec_inf_norm(rx);
       if (m_eq > 0) {
         std::fill(Aex.begin(), Aex.end(), 0.0);
         gaxpy(Aes, xs.data(), Aex.data());
-        for (idx i = 0; i < m_eq; ++i) {
-          re[size_t(i)] = bes[size_t(i)] - Aex[size_t(i)];
-          pr_s = std::max(pr_s, std::fabs(re[size_t(i)]));
-        }
+        for (idx i = 0; i < m_eq; ++i) re[size_t(i)] = bes[size_t(i)] - Aex[size_t(i)];
+        pr_s = detail::vec_inf_norm(re);
       }
       if (m_g > 0) {
         std::fill(Gx.begin(), Gx.end(), 0.0);
@@ -2079,15 +2163,10 @@ inline PipmResult solve_qp_pipm_pass(
       }
     }
     for (idx j = 0; j < n; ++j) {
-      if (has_ub[size_t(j)]) {
-        rbu[size_t(j)] = ubs[size_t(j)] - xs[size_t(j)] - sbus[size_t(j)];
-        pr_s = std::max(pr_s, std::fabs(rbu[size_t(j)]));
-      }
-      if (has_lb[size_t(j)]) {
-        rbl[size_t(j)] = xs[size_t(j)] - lbs[size_t(j)] - sbls[size_t(j)];
-        pr_s = std::max(pr_s, std::fabs(rbl[size_t(j)]));
-      }
+      if (has_ub[size_t(j)]) rbu[size_t(j)] = ubs[size_t(j)] - xs[size_t(j)] - sbus[size_t(j)];
+      if (has_lb[size_t(j)]) rbl[size_t(j)] = xs[size_t(j)] - lbs[size_t(j)] - sbls[size_t(j)];
     }
+    pr_s = std::max({pr_s, detail::vec_inf_norm(rbu), detail::vec_inf_norm(rbl)});
     if (!std::isfinite(pr_s) || !std::isfinite(dr_s)) {
       res.status = PipmStatus::NumericalFailure;
       res.numerical_failure = true;
@@ -2220,12 +2299,11 @@ inline PipmResult solve_qp_pipm_pass(
     prev_dr_s = dr_s;
 
     auto build_barriers_and_factor = [&](double r_try, double d_try) -> bool {
-      for (idx j = 0; j < n; ++j) {
-        double wb = 0.0;
-        if (has_ub[size_t(j)]) wb += zbus[size_t(j)] / (sbus[size_t(j)] + d_try * zbus[size_t(j)]);
-        if (has_lb[size_t(j)]) wb += zbls[size_t(j)] / (sbls[size_t(j)] + d_try * zbls[size_t(j)]);
-        W_box[size_t(j)] = wb;
-      }
+      // Without a bound s = 1 and z = 0, which adds +0.0 to a sum that is never negative.
+      for (idx j = 0; j < n; ++j) den_bu[size_t(j)] = sbus[size_t(j)] + d_try * zbus[size_t(j)];
+      for (idx j = 0; j < n; ++j) den_bl[size_t(j)] = sbls[size_t(j)] + d_try * zbls[size_t(j)];
+      for (idx j = 0; j < n; ++j)
+        W_box[size_t(j)] = zbus[size_t(j)] / den_bu[size_t(j)] + zbls[size_t(j)] / den_bl[size_t(j)];
       for (idx i = 0; i < m_g; ++i) {
         const bool hu = (has_gu[size_t(i)] != 0);
         const bool hl = (has_gl[size_t(i)] != 0);
@@ -2404,26 +2482,15 @@ inline PipmResult solve_qp_pipm_pass(
     const double meh_w = (a_aff_min < 1e-3) ? 0.0 : 1.0;
     const double dsz_cap = std::max(10.0 * mu, 1e-12);
     auto fill_corr_rhs = [&](double w_meh, double sig_mu) {
-      for (idx j = 0; j < n; ++j) {
-        if (has_ub[size_t(j)]) {
-          const double dsz = w_meh != 0.0 ? std::clamp(aff.dsbu[size_t(j)] * aff.dzbu[size_t(j)], -dsz_cap, dsz_cap) : 0.0;
-          rmu_bu[size_t(j)] = -sbus[size_t(j)] * zbus[size_t(j)] - w_meh * dsz + sig_mu;
-        }
-        if (has_lb[size_t(j)]) {
-          const double dsz = w_meh != 0.0 ? std::clamp(aff.dsbl[size_t(j)] * aff.dzbl[size_t(j)], -dsz_cap, dsz_cap) : 0.0;
-          rmu_bl[size_t(j)] = -sbls[size_t(j)] * zbls[size_t(j)] - w_meh * dsz + sig_mu;
-        }
-      }
-      for (idx i = 0; i < m_g; ++i) {
-        if (has_gu[size_t(i)]) {
-          const double dsz = w_meh != 0.0 ? std::clamp(aff.dsgu[size_t(i)] * aff.dzgu[size_t(i)], -dsz_cap, dsz_cap) : 0.0;
-          rmu_gu[size_t(i)] = -sgus[size_t(i)] * zgus[size_t(i)] - w_meh * dsz + sig_mu;
-        }
-        if (has_gl[size_t(i)]) {
-          const double dsz = w_meh != 0.0 ? std::clamp(aff.dsgl[size_t(i)] * aff.dzgl[size_t(i)], -dsz_cap, dsz_cap) : 0.0;
-          rmu_gl[size_t(i)] = -sgls[size_t(i)] * zgls[size_t(i)] - w_meh * dsz + sig_mu;
-        }
-      }
+      const auto side = [&](const std::vector<double>& sv, const std::vector<double>& zv,
+                            const std::vector<double>& dsv, const std::vector<double>& dzv, std::vector<double>& c) {
+        detail::corrector_target(c.size(), sv.data(), zv.data(), dsv.data(), dzv.data(), w_meh, dsz_cap,
+                                 sig_mu, c.data());
+      };
+      if (n_bu > 0) side(sbus, zbus, aff.dsbu, aff.dzbu, rmu_bu);
+      if (n_bl > 0) side(sbls, zbls, aff.dsbl, aff.dzbl, rmu_bl);
+      if (n_gu > 0) side(sgus, zgus, aff.dsgu, aff.dzgu, rmu_gu);
+      if (n_gl > 0) side(sgls, zgls, aff.dsgl, aff.dzgl, rmu_gl);
     };
 
     fill_corr_rhs(meh_w, sigma_mu);
@@ -2453,39 +2520,26 @@ inline PipmResult solve_qp_pipm_pass(
     // --- Step 6C: Gondzio Multiple Centrality Corrections (MCC, zero IR — pure fast solve_raw!) ---
     if (s.max_mcc > 0 && std::min(ap, ad) < 0.9 && std::min(ap, ad) > 1e-6) {
       const double target = std::max(sigma_mu, 1e-16);
-      const double beta_min = 0.1 * target;
-      const double beta_max = 10.0 * target;
       for (int k_mcc = 0; k_mcc < s.max_mcc && std::min(ap, ad) < 0.95; ++k_mcc) {
         const double ap_t = std::min(1.0, ap + 0.15);
         const double ad_t = std::min(1.0, ad + 0.15);
-        auto calc_t = [&](double sv, double dsv, double zv, double dzv) -> double {
-          const double v = (sv + ap_t * dsv) * (zv + ad_t * dzv);
-          if (v < beta_min) return std::min(beta_min - v, 10.0 * target);
-          if (v > beta_max) return std::max(beta_max - v, -0.5 * target);
-          return 0.0;
+        const auto side = [&](const std::vector<double>& sv, const std::vector<double>& dsv,
+                              const std::vector<double>& zv, const std::vector<double>& dzv, std::vector<double>& c) {
+          detail::centrality_target(c.size(), sv.data(), dsv.data(), zv.data(), dzv.data(), ap_t, ad_t, target,
+                                    c.data());
         };
-        for (idx j = 0; j < n; ++j) {
-          rmu_bu[size_t(j)] = has_ub[size_t(j)] ? calc_t(sbus[size_t(j)], step.dsbu[size_t(j)], zbus[size_t(j)], step.dzbu[size_t(j)]) : 0.0;
-          rmu_bl[size_t(j)] = has_lb[size_t(j)] ? calc_t(sbls[size_t(j)], step.dsbl[size_t(j)], zbls[size_t(j)], step.dzbl[size_t(j)]) : 0.0;
-        }
-        for (idx i = 0; i < m_g; ++i) {
-          rmu_gu[size_t(i)] = has_gu[size_t(i)] ? calc_t(sgus[size_t(i)], step.dsgu[size_t(i)], zgus[size_t(i)], step.dzgu[size_t(i)]) : 0.0;
-          rmu_gl[size_t(i)] = has_gl[size_t(i)] ? calc_t(sgls[size_t(i)], step.dsgl[size_t(i)], zgls[size_t(i)], step.dzgl[size_t(i)]) : 0.0;
-        }
+        if (n_bu > 0) side(sbus, step.dsbu, zbus, step.dzbu, rmu_bu);
+        if (n_bl > 0) side(sbls, step.dsbl, zbls, step.dzbl, rmu_bl);
+        if (n_gu > 0) side(sgus, step.dsgu, zgus, step.dzgu, rmu_gu);
+        if (n_gl > 0) side(sgls, step.dsgl, zgls, step.dzgl, rmu_gl);
         double dummy_p = 0.0, dummy_d = 0.0;
         if (!solve_prox_dir(0.0, rmu_bu, rmu_bl, rmu_gu, rmu_gl, false, 0, mcc, dummy_p, dummy_d))
           break;
 
-        for (idx j = 0; j < n; ++j) {
-          fb.dx[size_t(j)] = step.dx[size_t(j)] + mcc.dx[size_t(j)];
-          if (has_ub[size_t(j)]) { fb.dsbu[size_t(j)] = step.dsbu[size_t(j)] + mcc.dsbu[size_t(j)]; fb.dzbu[size_t(j)] = step.dzbu[size_t(j)] + mcc.dzbu[size_t(j)]; }
-          if (has_lb[size_t(j)]) { fb.dsbl[size_t(j)] = step.dsbl[size_t(j)] + mcc.dsbl[size_t(j)]; fb.dzbl[size_t(j)] = step.dzbl[size_t(j)] + mcc.dzbl[size_t(j)]; }
-        }
-        for (idx i = 0; i < m_eq; ++i) fb.dnu[size_t(i)] = step.dnu[size_t(i)] + mcc.dnu[size_t(i)];
-        for (idx i = 0; i < m_g; ++i) {
-          if (has_gu[size_t(i)]) { fb.dsgu[size_t(i)] = step.dsgu[size_t(i)] + mcc.dsgu[size_t(i)]; fb.dzgu[size_t(i)] = step.dzgu[size_t(i)] + mcc.dzgu[size_t(i)]; }
-          if (has_gl[size_t(i)]) { fb.dsgl[size_t(i)] = step.dsgl[size_t(i)] + mcc.dsgl[size_t(i)]; fb.dzgl[size_t(i)] = step.dzgl[size_t(i)] + mcc.dzgl[size_t(i)]; }
-        }
+        // Entries without a bound are zero in both steps and stay zero.
+        for (const auto part : {&Step::dx, &Step::dnu, &Step::dsbu, &Step::dzbu, &Step::dsbl, &Step::dzbl, &Step::dsgu,
+                                &Step::dzgu, &Step::dsgl, &Step::dzgl})
+          detail::sum_into(step.*part, mcc.*part, fb.*part);
         double ap_n = 1.0, ad_n = 1.0;
         compute_step_lengths(fb, ap_n, ad_n);
         if (std::min({1.0, ap_n, ad_n}) > std::min({1.0, ap, ad}) + 0.005) {
@@ -2508,26 +2562,13 @@ inline PipmResult solve_qp_pipm_pass(
 
     for (idx j = 0; j < n; ++j) xs[size_t(j)] += alpha_p * step.dx[size_t(j)];
     for (idx i = 0; i < m_eq; ++i) nus[size_t(i)] += alpha_d * step.dnu[size_t(i)];
-    for (idx i = 0; i < m_g; ++i) {
-      if (has_gu[size_t(i)]) {
-        sgus[size_t(i)] = std::max(kPosFloor, sgus[size_t(i)] + alpha_p * step.dsgu[size_t(i)]);
-        zgus[size_t(i)] = std::max(kPosFloor, zgus[size_t(i)] + alpha_d * step.dzgu[size_t(i)]);
-      }
-      if (has_gl[size_t(i)]) {
-        sgls[size_t(i)] = std::max(kPosFloor, sgls[size_t(i)] + alpha_p * step.dsgl[size_t(i)]);
-        zgls[size_t(i)] = std::max(kPosFloor, zgls[size_t(i)] + alpha_d * step.dzgl[size_t(i)]);
-      }
-    }
-    for (idx j = 0; j < n; ++j) {
-      if (has_ub[size_t(j)]) {
-        sbus[size_t(j)] = std::max(kPosFloor, sbus[size_t(j)] + alpha_p * step.dsbu[size_t(j)]);
-        zbus[size_t(j)] = std::max(kPosFloor, zbus[size_t(j)] + alpha_d * step.dzbu[size_t(j)]);
-      }
-      if (has_lb[size_t(j)]) {
-        sbls[size_t(j)] = std::max(kPosFloor, sbls[size_t(j)] + alpha_p * step.dsbl[size_t(j)]);
-        zbls[size_t(j)] = std::max(kPosFloor, zbls[size_t(j)] + alpha_d * step.dzbl[size_t(j)]);
-      }
-    }
+    const auto advance = [](double alpha, const std::vector<double>& dv, std::vector<double>& v) {
+      detail::advance_positive(alpha, dv, kPosFloor, v);
+    };
+    if (n_gu > 0) { advance(alpha_p, step.dsgu, sgus); advance(alpha_d, step.dzgu, zgus); }
+    if (n_gl > 0) { advance(alpha_p, step.dsgl, sgls); advance(alpha_d, step.dzgl, zgls); }
+    if (n_bu > 0) { advance(alpha_p, step.dsbu, sbus); advance(alpha_d, step.dzbu, zbus); }
+    if (n_bl > 0) { advance(alpha_p, step.dsbl, sbls); advance(alpha_d, step.dzbl, zbls); }
 
     if (std::max(alpha_p, alpha_d) < 1e-8 && mu >= 0.99 * prev_mu) {
       if (++stall_count >= 12) {

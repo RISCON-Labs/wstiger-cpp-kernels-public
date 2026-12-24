@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Standalone project: the repository root CMakeLists.txt does not include this directory.
 cmake_minimum_required(VERSION 3.20)
-project(core24_qp VERSION 6.15.0 LANGUAGES C CXX)
+project(core24_qp VERSION 6.15.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -30,3 +30,6 @@ add_test(NAME core24_qp COMMAND test_core24_qp)
 add_executable(test_core24_finish tests/test_core24_finish.cpp)
 target_link_libraries(test_core24_finish core24_qp)
 add_test(NAME core24_finish COMMAND test_core24_finish)
+add_executable(test_core24_golden tests/test_core24_golden.cpp)
+target_link_libraries(test_core24_golden core24_qp)
+add_test(NAME core24_golden COMMAND test_core24_golden)
