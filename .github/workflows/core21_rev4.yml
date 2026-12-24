@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+name: core21_rev4 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: rev4 ${{ matrix.os }} ${{ matrix.cxx }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, cc: gcc, cxx: g++, avx2: "ON" }
+          - { os: ubuntu-24.04, cc: clang, cxx: clang++, avx2: "ON" }
+          - { os: macos-15, cc: clang, cxx: clang++, avx2: "OFF" }
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Release build and tests
+        run: cmake -S core21_rev4 -B build -DCORE21_REV4_AVX2=${{ matrix.avx2 }} && cmake --build build --parallel 4 && ctest --test-dir build --output-on-failure
+      - name: Portable build and tests
+        run: cmake -S core21_rev4 -B build-portable && cmake --build build-portable --parallel 4 && ctest --test-dir build-portable --output-on-failure
+      - name: ASan and UBSan build and tests
+        run: cmake -S core21_rev4 -B build-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCORE21_REV4_SANITIZE=ON -DCORE21_REV4_AVX2=${{ matrix.avx2 }} && cmake --build build-san --parallel 4 && ctest --test-dir build-san --output-on-failure
+      - name: Benchmark smoke run (checks the decoded output)
+        run: ./build/bench_rev4_vs_rev3 16 1

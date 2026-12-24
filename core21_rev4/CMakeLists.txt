@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Standalone project: the repository root CMakeLists.txt does not include this directory.
+cmake_minimum_required(VERSION 3.20)
+project(core21_rev4 VERSION 4.0.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+option(CORE21_REV4_AVX2 "Compile for AVX2 on x86-64 instead of the portable code path" OFF)
+option(CORE21_REV4_SANITIZE "Build with ASan and UBSan" OFF)
+if(CORE21_REV4_AVX2)
+  add_compile_options(-mavx2 -mbmi -mbmi2)
+endif()
+if(CORE21_REV4_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+# Rev 4 reuses the frozen Rev 3 decoder. SYSTEM keeps its warnings out of this build.
+add_library(core21_rev4 INTERFACE)
+target_include_directories(core21_rev4 INTERFACE include)
+target_include_directories(core21_rev4 SYSTEM INTERFACE ../docs/core21_rev3_sota/frozen_headers)
+
+enable_testing()
+add_executable(test_bitpack_rev4 tests/test_bitpack_rev4.cpp)
+target_compile_options(test_bitpack_rev4 PRIVATE -Wall -Wextra)
+target_link_libraries(test_bitpack_rev4 core21_rev4)
+add_test(NAME bitpack_rev4 COMMAND test_bitpack_rev4)
+add_executable(bench_rev4_vs_rev3 bench/bench_rev4_vs_rev3.cpp)
+target_compile_options(bench_rev4_vs_rev3 PRIVATE -Wall -Wextra)
+target_link_libraries(bench_rev4_vs_rev3 core21_rev4)

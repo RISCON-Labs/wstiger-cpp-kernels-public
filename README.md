@@ -97,6 +97,10 @@ While `core21_columnar/` keeps the SHA-256-stamped baseline referenced by `docs/
 - **Sealed cross-architecture results (`S-20261204-2349`, `S-20261205-2549`, `S-20261205-2551`):** Across `m2max_native` (ARM64 NEON), `zen4_avx512` (EPYC 9V74), and `zen4_avx2` (`x86-64-v3`), 3 fresh processes x 7 trials, 10,000-resample paired bootstrap (`S = 2420368647`), Claim (I) `A2` 16M streaming `Delta-Seq` (`bw=1..20`) passes `ci95_lo > 1.00` against all 4 pinned comparators (`FastLanes@91628631` 2.31x–3.95x, `TurboPFor@1f646d9` 1.39x–1.99x, `simdcomp@d530177` 1.55x–1.65x, `FastPFor@f6afa88` 2.94x–3.75x); Claim (II) passes `ci95_lo > 1.00` vs `FastLanes` on `A2 Unpack`, `A2 FOR`, and 41 unseen real FOR columns (1.48x–2.16x) and vs `FastPFor` on `A2 Unpack` (1.09x–1.11x).
 - **Explicit trade-offs and exclusions:** Delta-Seq compression ratio is `3.31x` vs `3.69x–3.81x` (`+0.69 bit/val` for 32-base/1024 metadata); Unpack/FOR vs `TurboPFor` and `simdcomp` are at parity in several cells (`real_for` vs `tp4` `0.990x–0.999x` on Zen 4); the 2 post-lock monotonic real columns were constant (`0.908x–0.932x` vs `tp4`/`sc` on Zen 4); L1-resident workloads (`A1`) and fused scans (`C`) are excluded. Run `./docs/core21_rev3_sota/verify_local.sh` for fast offline checks.
 
+### Core 21 BitPack Rev 4
+
+[`core21_rev4/`](core21_rev4/README.md) stores the 32 lane starts of a Delta vector in 48 bytes instead of 128. The compression ratio over widths 1 to 20 rises from 3.31 to 3.61, and decoding is 3 to 4% slower at the median width on an AMD EPYC 7R13. It has not been graded in a sealed run.
+
 ## Core 24 QP v6.12 Scorecard and Independent KKT Verifier
 
 [`core24_qp/`](core24_qp/README.md) contains the solver source, version 6.15.1. The benchmark below was run on version 6.12, which is not published because some of its routines were too close to LGPL-licensed code (see [Provenance](#provenance)). [`docs/core24_v612_sota/`](docs/core24_v612_sota/README.md) holds the grading package, and GitHub Release `core24-v612-audit-v1` attaches the sealed 18 raw JSONL solver logs and `set1_597145426_problems.tar.gz` (68.9 MB) for offline re-grading and C11 KKT auditing:
