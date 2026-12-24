@@ -455,6 +455,9 @@ def core24_solve_problem(
         done = _finish(problem, start, remaining, lib_path)
         if done is not None:
             return done
+    seen = [start.extras["exact_valid"] for start in tried if "exact_valid" in start.extras]
+    if seen:
+        sol.extras["exact_valid"] = any(seen)
     return sol
 
 

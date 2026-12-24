@@ -11,7 +11,9 @@ extern "C" {
 typedef struct Core24Finisher Core24Finisher;
 
 // Copies the problem and the starting point, and repairs residual entries above the tolerance.
-// Returns NULL on invalid input.
+// time_limit_s: seconds; 0 or less means no limit. z, y, z_box, lb and ub may be NULL. A NULL Pp
+// means P = 0. h and ub may contain +inf, and lb -inf. Returns NULL on invalid input: other
+// non-finite values, magnitudes above 1e60, malformed columns, or a missing array.
 Core24Finisher* core24_finish_open(
     int32_t n, const int32_t* Pp, const int32_t* Pi, const double* Px, const double* q,
     int32_t m_g, const int32_t* Gp, const int32_t* Gi, const double* Gx, const double* h,

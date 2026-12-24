@@ -48,6 +48,25 @@ inline double ulp(double v) {
   return std::nextafter(v, kInf) - v;
 }
 
+// Double-double products are exact only for moderate magnitudes, so larger data is refused.
+constexpr double kMaxMagnitude = 1e60;
+inline bool usable(double v) { return std::fabs(v) <= kMaxMagnitude; }  // false for NaN
+bool usable(const double* v, int32_t n) { return std::all_of(v, v + n, [](double a) { return usable(a); }); }
+
+bool usable_csc(int32_t cols, int32_t rows, const int32_t* p, const int32_t* i, const double* x) {
+  if (!p || p[0] != 0) return false;
+  for (int32_t j = 0; j < cols; ++j) if (p[j + 1] < p[j]) return false;
+  if (p[cols] == 0) return true;
+  if (!i || !x) return false;
+  for (int32_t k = 0; k < p[cols]; ++k) if (i[k] < 0 || i[k] >= rows) return false;
+  return usable(x, p[cols]);
+}
+
+Clock::time_point deadline_after(double seconds) {
+  const double s = seconds > 0 ? std::min(seconds, 1e6) : 1e6;  // 0, negative and NaN mean no limit
+  return Clock::now() + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(s));
+}
+
 struct Mat {  // compressed columns (or rows, for the transpose)
   std::vector<int32_t> p, i;
   std::vector<double> x;
@@ -126,15 +145,22 @@ struct Finisher {
 
   void metrics(double out[4]) const {
     double pr = 0, dr = 0;
-    for (int32_t i = 0; i < m; ++i) pr = std::max(pr, row_viol(i, val(rr[size_t(i)])));
+    bool finite = std::isfinite(val(gap));  // std::max would drop a NaN
+    for (int32_t i = 0; i < m; ++i) {
+      const double v = val(rr[size_t(i)]);
+      finite = finite && std::isfinite(v);
+      pr = std::max(pr, row_viol(i, v));
+    }
     for (int32_t j = 0; j < n; ++j) {
+      const double v = val(rd[size_t(j)]);
+      finite = finite && std::isfinite(v) && std::isfinite(x[size_t(j)]);
       pr = std::max(pr, box_viol(j, x[size_t(j)]));
-      dr = std::max(dr, std::fabs(val(rd[size_t(j)])));
+      dr = std::max(dr, std::fabs(v));
     }
     out[0] = pr;
     out[1] = dr;
     out[2] = std::fabs(val(gap));
-    out[3] = std::max(pr / tp, std::max(dr / td, out[2] / tg));
+    out[3] = finite ? std::max(pr / tp, std::max(dr / td, out[2] / tg)) : kInf;
   }
 
   // ---- moves: v_new is an FP64 value, the step d = v_new - v_old is exact for the small steps used
@@ -296,6 +322,7 @@ struct Finisher {
       int32_t best_id = -1;
       double best_s = 0.0;
       for (int32_t id = 0; id < n + m; ++id) {
+        if (id % 64 == 63 && Clock::now() > deadline) return false;
         const bool isx = id < n;
         const double v = isx ? x[size_t(id)] : w[size_t(id - n)];
         if (isx && lb[size_t(id)] == ub[size_t(id)]) continue;
@@ -376,12 +403,14 @@ struct Finisher {
         if (row_viol(i, val(rr[size_t(i)])) > theta * tp) bad.push_back(n + i);
       if (bad.empty()) return true;
       if (Clock::now() > deadline) return false;
-      bool moved = false;
+      bool moved = false, late = false;
+      uint32_t tried = 0;
       for (int32_t id : bad) {
         double best = -1e-9, bd = 0.0;
         int32_t bid = -1;
         const auto consider = [&](int32_t cid, double coef, double r) {
-          if (coef == 0.0) return;
+          if (++tried % 16 == 0 && Clock::now() > deadline) late = true;
+          if (late || coef == 0.0) return;
           const bool isx = cid < n;
           if (isx && lb[size_t(cid)] == ub[size_t(cid)]) return;
           if (!isx && cid - n < mg && w[size_t(cid - n)] <= 0.0) return;
@@ -404,6 +433,7 @@ struct Finisher {
           if (row_viol(id - n, r) <= theta * tp) continue;
           for (int32_t k = R.p[size_t(id - n)]; k < R.p[size_t(id - n) + 1]; ++k) consider(R.i[size_t(k)], R.x[size_t(k)], r);
         }
+        if (late) return false;
         if (bid >= 0) {
           apply(bid, bd);
           moved = true;
@@ -467,6 +497,17 @@ Core24Finisher* core24_finish_open(
     const double* lb, const double* ub, double tol_primal, double tol_dual, double tol_gap,
     double time_limit_s, const double* x, const double* z, const double* y, const double* z_box) {
   if (n <= 0 || m_g < 0 || m_a < 0 || !q || !x || !(tol_primal > 0) || !(tol_dual > 0) || !(tol_gap > 0)) return nullptr;
+  if (!usable(q, n) || !usable(x, n) || (z_box && !usable(z_box, n))) return nullptr;
+  if (Pp && !usable_csc(n, n, Pp, Pi, Px)) return nullptr;
+  if (m_g > 0) {
+    if (!h || !usable_csc(n, m_g, Gp, Gi, Gx) || (z && !usable(z, m_g))) return nullptr;
+    for (int32_t i = 0; i < m_g; ++i) if (!usable(h[i]) && h[i] != kInf) return nullptr;
+  }
+  if (m_a > 0 && (!b || !usable_csc(n, m_a, Ap, Ai, Ax) || !usable(b, m_a) || (y && !usable(y, m_a)))) return nullptr;
+  for (int32_t j = 0; j < n; ++j) {
+    if (lb && !usable(lb[j]) && lb[j] != -kInf) return nullptr;
+    if (ub && !usable(ub[j]) && ub[j] != kInf) return nullptr;
+  }
   try {
     auto owner = std::make_unique<Core24Finisher>();
     Core24Finisher* c = owner.get();
@@ -495,12 +536,10 @@ Core24Finisher* core24_finish_open(
         if ((v > 0 && std::isfinite(f.ub[size_t(j)])) || (v < 0 && std::isfinite(f.lb[size_t(j)]))) f.zb[size_t(j)] = v;
       }
     }
-    for (double v : f.x) if (!std::isfinite(v)) return nullptr;
-    for (double v : f.w) if (!std::isfinite(v)) return nullptr;
     f.recompute();
     f.metrics(c->base);
     c->x0 = f.x; c->w0 = f.w; c->zb0 = f.zb;
-    const auto dl = Clock::now() + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(time_limit_s > 0 ? time_limit_s : 1e6));
+    const auto dl = deadline_after(time_limit_s);
     if (std::max(c->base[0] / f.tp, c->base[1] / f.td) >= 0.9) {
       f.repair(0.8, 400, dl);
       f.recompute();
@@ -525,7 +564,7 @@ int32_t core24_finish_variant(Core24Finisher* c, int32_t variant, double time_li
     f.x = c->x0; f.w = c->w0; f.zb = c->zb0;
     f.rng = 0x9e3779b97f4a7c15ULL ^ (uint64_t(uint32_t(variant)) * 0xbf58476d1ce4e5b9ULL);
     f.recompute();
-    const auto dl = Clock::now() + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(time_limit_s > 0 ? time_limit_s : 1e6));
+    const auto dl = deadline_after(time_limit_s);
     f.trim(0.9, 0.4 * f.tg, uint32_t(variant), dl);
     f.recompute();
     double mt[4];

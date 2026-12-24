@@ -2,6 +2,7 @@
 // Tests of the finishing stage. Every point it reports as valid is re-checked here with exact
 // floating-point expansions (Shewchuk), not with the stage's own double-double code.
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -70,7 +71,7 @@ std::vector<double> residuals(const Qp& k, const Point& v) {
     for (int t = k.A.p[j]; t < k.A.p[j + 1]; ++t) { ax[k.A.i[t]].mul(k.A.x[t], v.x[j]); d[j].mul(k.A.x[t], v.y[k.A.i[t]]); }
   }
   double pr = 0, dr = 0, sg = 0;
-  for (int i = 0; i < k.mg; ++i) { gx[i].add(-k.h[i]); pr = std::max(pr, gx[i].value()); gap.mul(k.h[i], v.z[i]); sg = std::max(sg, -v.z[i]); }
+  for (int i = 0; i < k.mg; ++i) { if (k.h[i] == kInf) { sg = std::max(sg, std::fabs(v.z[i])); continue; } gx[i].add(-k.h[i]); pr = std::max(pr, gx[i].value()); gap.mul(k.h[i], v.z[i]); sg = std::max(sg, -v.z[i]); }
   for (int i = 0; i < k.ma; ++i) { ax[i].add(-k.b[i]); pr = std::max(pr, std::fabs(ax[i].value())); gap.mul(k.b[i], v.y[i]); }
   for (int j = 0; j < k.n; ++j) {
     pr = std::max({pr, k.lb[j] - v.x[j], v.x[j] - k.ub[j]});
@@ -81,15 +82,15 @@ std::vector<double> residuals(const Qp& k, const Point& v) {
   return {pr, dr, std::fabs(gap.value()), sg};
 }
 
-Core24Finisher* open(const Qp& k, const Point& v, double tol) {
+Core24Finisher* open(const Qp& k, const Point& v, double tol, double limit = 10.0) {
   return core24_finish_open(k.n, k.P.p.data(), k.P.i.data(), k.P.x.data(), k.q.data(),
                             k.mg, k.G.p.data(), k.G.i.data(), k.G.x.data(), k.h.data(),
                             k.ma, k.A.p.data(), k.A.i.data(), k.A.x.data(), k.b.data(), k.lb.data(), k.ub.data(),
-                            tol, tol, tol, 10.0, v.x.data(), v.z.data(), v.y.data(), v.zb.data());
+                            tol, tol, tol, limit, v.x.data(), v.z.data(), v.y.data(), v.zb.data());
 }
-bool finish(const Qp& k, Core24Finisher* f, int variant, Point& out, double* metrics) {
+bool finish(const Qp& k, Core24Finisher* f, int variant, Point& out, double* metrics, double limit = 10.0) {
   out = {std::vector<double>(k.n), std::vector<double>(k.mg), std::vector<double>(k.ma), std::vector<double>(k.n)};
-  return core24_finish_variant(f, variant, 10.0, out.x.data(), out.z.data(), out.y.data(), out.zb.data(), metrics) == 1;
+  return core24_finish_variant(f, variant, limit, out.x.data(), out.z.data(), out.y.data(), out.zb.data(), metrics) == 1;
 }
 
 // A QP with a planted solution and a large objective, so that one ulp of the objective is far
@@ -173,6 +174,92 @@ int main() {
     check(open(k, v, 0.0) == nullptr, "zero tolerance is rejected");
     check(open(k, v, std::nan("")) == nullptr, "NaN tolerance is rejected");
     core24_finish_close(nullptr);
+    const double nn = std::nan("");
+    const auto rejected = [&](auto change, const char* what) {
+      Qp c = k; Point w = v; change(c, w);
+      Core24Finisher* f = open(c, w, tol);
+      check(f == nullptr, what);
+      core24_finish_close(f);
+    };
+    rejected([&](Qp& c, Point&) { c.q[3] = nn; }, "NaN q is rejected");
+    rejected([&](Qp& c, Point&) { c.P.x[3] = nn; }, "NaN P is rejected");
+    rejected([&](Qp& c, Point&) { c.G.x[3] = nn; }, "NaN G is rejected");
+    rejected([&](Qp& c, Point&) { c.A.x[3] = kInf; }, "infinite A is rejected");
+    rejected([&](Qp& c, Point&) { c.h[3] = nn; }, "NaN h is rejected");
+    rejected([&](Qp& c, Point&) { c.h[3] = -kInf; }, "h = -inf is rejected");
+    rejected([&](Qp& c, Point&) { c.b[3] = nn; }, "NaN b is rejected");
+    rejected([&](Qp& c, Point&) { c.lb[3] = nn; }, "NaN lb is rejected");
+    rejected([&](Qp& c, Point&) { c.ub[3] = nn; }, "NaN ub is rejected");
+    rejected([&](Qp& c, Point&) { c.ub[3] = -kInf; }, "ub = -inf is rejected");
+    rejected([&](Qp& c, Point&) { c.P.x[3] = 1e160; }, "values too large for exact products are rejected");
+    rejected([&](Qp&, Point& w) { w.z[3] = nn; }, "NaN z is rejected");
+    rejected([&](Qp&, Point& w) { w.y[3] = nn; }, "NaN y is rejected");
+    rejected([&](Qp&, Point& w) { w.zb[3] = nn; }, "NaN z_box is rejected");
+    rejected([&](Qp& c, Point&) { c.G.i[3] = c.mg; }, "a row index out of range is rejected");
+    rejected([&](Qp& c, Point&) { c.A.i[3] = -1; }, "a negative row index is rejected");
+    rejected([&](Qp& c, Point&) { c.P.p[1] = c.P.p[2] + 1; }, "decreasing column pointers are rejected");
+    const double one = 1.0, five = 5.0; double out = 0, m[4];
+    check(core24_finish_open(1, nullptr, nullptr, nullptr, &one, 1, nullptr, nullptr, nullptr, nullptr, 0, nullptr, nullptr, nullptr, nullptr,
+                             nullptr, nullptr, tol, tol, tol, 1, &five, nullptr, nullptr, nullptr) == nullptr, "missing G and h are rejected");
+    // All data finite, but the products are huge or overflow. The solution is x = 0.
+    for (double big : {1e160, 1e60, 1e59}) {
+      const int32_t p[2] = {0, 1}, i[1] = {0}; const double zero = 0.0;
+      Core24Finisher* f = core24_finish_open(1, p, i, &big, &zero, 0, nullptr, nullptr, nullptr, nullptr, 0, nullptr, nullptr, nullptr, nullptr,
+                                             nullptr, nullptr, tol, tol, tol, 1, &big, nullptr, nullptr, nullptr);
+      check((f != nullptr) == (big <= 1e60), "only magnitudes up to 1e60 are accepted");
+      if (f && core24_finish_variant(f, 0, 1, &out, nullptr, nullptr, nullptr, m) == 1)
+        check(std::fabs(big * out) < tol && std::fabs(big * out * out) < tol, "no false claim at huge magnitudes");
+      core24_finish_close(f);
+    }
+  }
+  {  // problem shapes: no inequality rows, no equality rows, fixed variables, disabled rows
+    int found = 0;
+    for (int shape = 0; shape < 4; ++shape) for (unsigned seed = 100; seed < 110; ++seed) {
+      Point v, out; Qp k = planted(seed, v);
+      const auto drop = [&](Csc& m, std::vector<double>& rhs, std::vector<double>& mult, int& rows) {  // move the multiplier term into q
+        for (int j = 0; j < k.n; ++j) for (int t = m.p[j]; t < m.p[j + 1]; ++t) k.q[j] += m.x[t] * mult[m.i[t]];
+        m = Csc{}; m.p.assign(k.n + 1, 0); rhs.clear(); mult.clear(); rows = 0;
+      };
+      if (shape == 0) drop(k.G, k.h, v.z, k.mg);
+      if (shape == 1) drop(k.A, k.b, v.y, k.ma);
+      if (shape == 2) for (int j = 0; j < 6; ++j) k.lb[j] = k.ub[j] = v.x[j];
+      if (shape == 3) for (int i = 0; i < k.mg; i += 2) k.h[i] = kInf;  // these rows have z = 0
+      Core24Finisher* f = open(k, v, tol);
+      check(f != nullptr, "open, other shapes");
+      double m[4];
+      for (int variant = 0; f && variant < 4; ++variant) {
+        if (!finish(k, f, variant, out, m)) continue;
+        const auto r = residuals(k, out);
+        check(*std::max_element(r.begin(), r.end()) < tol, "a valid point in every problem shape");
+        ++found;
+      }
+      core24_finish_close(f);
+    }
+    check(found >= 120, "the stage finds valid points in every problem shape");
+  }
+  {  // time limits
+    Point v, a, b; const Qp k = planted(2, v);
+    double m[4];
+    for (double limit : {1e10, kInf, 0.0}) {
+      Core24Finisher* f = open(k, v, tol, limit);
+      Core24Finisher* g = open(k, v, tol);
+      check(finish(k, f, 1, a, m, limit) && finish(k, g, 1, b, m) && std::memcmp(a.x.data(), b.x.data(), sizeof(double) * a.x.size()) == 0,
+            "a very large, infinite or zero limit does not stop the stage");
+      core24_finish_close(f); core24_finish_close(g);
+    }
+    const int n = 500;  // dense, with every residual violated: hours of repair without a limit
+    std::mt19937_64 g(3); std::normal_distribution<double> z;
+    Qp d; d.n = n; d.mg = n / 2; d.lb.assign(n, -kInf); d.ub.assign(n, kInf); d.q.assign(n, 1.0); d.h.assign(d.mg, -1.0);
+    std::vector<std::vector<double>> P(n, std::vector<double>(n)), G(d.mg, std::vector<double>(n));
+    for (int i = 0; i < n; ++i) for (int j = 0; j <= i; ++j) P[i][j] = P[j][i] = z(g) + (i == j ? 100.0 : 0.0);
+    for (auto& r : G) for (double& w : r) w = z(g);
+    d.P = from_dense(P, n, n); d.G = from_dense(G, d.mg, n); d.A.p.assign(n + 1, 0);
+    Point s{std::vector<double>(n, 1.0), std::vector<double>(d.mg, 1.0), {}, std::vector<double>(n)};
+    const auto t0 = std::chrono::steady_clock::now();
+    core24_finish_close(open(d, s, tol, 0.05));
+    const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    check(took < 1.0, "a limit of 0.05 s ends the repair of a dense problem within 1 s");
+    std::printf("time limit 0.05 s: %.3f s\n", took);
   }
   std::printf("finish: %d of 40 starts missed 1e-9, %d of 640 variants valid, %d distinct\n", start_misses, valid, distinct);
   std::printf(failures ? "%d failure(s)\n" : "core24_finish: all checks passed\n", failures);
