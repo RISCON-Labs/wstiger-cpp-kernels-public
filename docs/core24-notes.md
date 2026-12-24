@@ -3,9 +3,9 @@
 ## What was studied (public material only)
 
 - T. Davis, *Direct Methods for Sparse Linear Systems* (SIAM 2006): elimination trees,
-  row-subtree reach, sparse triangular solves.
-- J. Liu, "The role of elimination trees in sparse factorization" (SIMAX 1990): path-compressed
-  elimination tree construction and column counts.
+  sparse triangular solves.
+- J. Liu, "The role of elimination trees in sparse factorization" (SIMAX 1990): elimination
+  trees and column counts.
 - Amestoy, Davis, Duff, "An approximate minimum degree ordering algorithm" (SIMAX 1996):
   quotient graph, approximate external degree, supervariables, element absorption,
   dense-row handling.
@@ -16,11 +16,11 @@
   (Math. Prog. Comp. 2020) and the public OSQP / QDLDL / Clarabel / CHOLMOD docs.
 
 Several mature open-source solvers exist for these algorithms (QDLDL, SuiteSparse AMD,
-CHOLMOD, Clarabel, OSQP). The authors did not consult third-party source repositories or
-proprietary binaries; the two-phase Liu (1990) path-compressed elimination tree, ascending
-row-subtree numeric solve, and ADMM solver were written from textbook mathematical definitions
-and published papers. This is an author attestation, not an independently verifiable property
-of the code.
+CHOLMOD, Clarabel, OSQP). In December 2026 we compared this code with the sources of SuiteSparse,
+QDLDL, OSQP, and PIQP. The elimination-tree loop and the numeric factorization loop in `qc/ldl.hpp`
+were too close to the LGPL-licensed CSparse and LDL packages in SuiteSparse, so we replaced them with
+different algorithms. The factors are unchanged, bit for bit. Commits before this change still
+contain the old loops.
 
 ## The "pivoting heuristics and stabilisation constants", in plain terms
 
@@ -54,8 +54,8 @@ adaptive `rho` updates are clamped internally to `[1e-6, 1e6]`).
 - `qc/ordering.hpp`: natural, RCM, exact minimum degree, and AMD (quotient graph,
   approximate degree bound, supervariables, aggressive absorption, dense rows appended
   last in discovery order, with original degree as the tie-breaker on the non-dense heap).
-- `qc/ldl.hpp`: `analyze` (ordering + etree + 64-bit column counts, deferring numeric
-  factor storage allocation until `factor()`), `factor` (up-looking numeric LDLT, reusable
+- `qc/ldl.hpp`: `analyze` (ordering + elimination tree + compressed column structures of `L`,
+  deferring numeric factor storage allocation until `factor()`), `factor` (left-looking numeric LDLT, reusable
   for new values on the same pattern), `solve` with residual-monitored refinement computed
   from the owned permuted matrix `C_`, inertia counts (`positive_pivots()`, `negative_pivots()`).
 - `qc/qp_admm.hpp`: OSQP-style ADMM QP on top of the factorization, with fail-closed input
@@ -65,7 +65,7 @@ Tests (`tests/test_sparse.cpp` and NC-04 in `tests/test_negative_controls.cpp`) 
 
 ## Current-Revision Measurements on Apple M2 Max (single thread, `docs/bench24_current_m2max.txt`)
 
-Measured on `2026-11-27` with the portable Release build (`-DCMAKE_BUILD_TYPE=Release -DQC_WERROR=ON -DQC_NATIVE=OFF`, Apple clang 21.0.0, `libc++`), with source and `CMakeLists.txt` SHA-256 provenance configured to be checked 1-to-1 in `.github/workflows/ci.yml`. Note: `analyze ms` covers full `Ldl::analyze()` (ordering + permutation + entry map + symbolic column counts), not ordering alone.
+Measured on `2026-11-27` with the portable Release build (`-DCMAKE_BUILD_TYPE=Release -DQC_WERROR=ON -DQC_NATIVE=OFF`, Apple clang 21.0.0, `libc++`), with source and `CMakeLists.txt` SHA-256 provenance configured to be checked 1-to-1 in `.github/workflows/ci.yml`. Note: `analyze ms` covers full `Ldl::analyze()` (ordering + permutation + entry map + symbolic column counts), not ordering alone. These timings were measured with the previous `ldl.hpp`. The current one, which replaced it on 2026-12-24, has not been rerun on this benchmark.
 
 | Matrix | n | natural nnz(L) | RCM nnz(L) | AMD nnz(L) | AMD analyze + factor |
 |--------|---|----------------|------------|------------|----------------------|
@@ -112,4 +112,4 @@ naive dense Cholesky), `0.35 s` analyze + `0.24 s` factor on 100,201×100,201 KK
 - Interior-point driver (Mehrotra predictor-corrector) reusing the same KKT symbolic
   analysis, as described in the interior-point QP literature.
 
-> **Update (2026-12-17):** Ruiz equilibration, supernodal LDLT, and proximal Mehrotra IPM were implemented in private **Core 24 QP v6.12** (`RISCON-Labs/quant-cores`, tag `core24-v6.12-sota-met`). Its public 30/30 `osqp_benchmarks` scorecard, independent C11/Python KKT verifier, and CBMC 6/6 proofs are archived in [`docs/core24_v612_sota/`](core24_v612_sota/README.md).
+> **Update (December 2026):** Ruiz equilibration, a supernodal LDLT, and a proximal Mehrotra interior-point method are implemented in the Core 24 QP solver, published in [`core24_qp/`](../core24_qp/README.md) as version 6.14. The benchmark results of version 6.12 are in [`docs/core24_v612_sota/`](core24_v612_sota/README.md).
