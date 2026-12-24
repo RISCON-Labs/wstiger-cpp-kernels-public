@@ -60,6 +60,24 @@ inline PipmSettings to_cpp_settings(const Core24Settings* s) {
   return out;
 }
 
+// Input checks for the C API. A NaN bound would otherwise compare false and be dropped, and a row
+// index outside the matrix would be used as an array index.
+inline bool all_finite(const double* v, int32_t n) {
+  return std::all_of(v, v + n, [](double a) { return std::isfinite(a); });
+}
+inline bool no_nan(const double* v, int32_t n) {
+  return std::none_of(v, v + n, [](double a) { return std::isnan(a); });
+}
+inline bool csc_ok(int32_t rows, int32_t cols, const int32_t* p, const int32_t* i, const double* x) {
+  if (!p || p[0] != 0) return false;
+  for (int32_t j = 0; j < cols; ++j) if (p[j + 1] < p[j]) return false;
+  const int32_t nnz = p[cols];
+  if (nnz == 0) return true;
+  if (!i || !x) return false;
+  for (int32_t k = 0; k < nnz; ++k) if (i[k] < 0 || i[k] >= rows) return false;
+  return all_finite(x, nnz);
+}
+
 // Extract sorted upper-triangular CSC from general/symmetric/upper-triangular CSC P in O(n + nnz)
 // (zero sorting for sorted CSC inputs; falls back to triplet sort only if columns are unsorted).
 inline Csc build_upper_P(int32_t n, const int32_t* Pp, const int32_t* Pi, const double* Px) {
@@ -262,7 +280,8 @@ int32_t core24_solve_qp_csc(
     double* out_x,
     double* out_y,
     Core24Result* out_res) {
-  if (n < 0 || m < 0 || (n > 0 && !q) || (m > 0 && (!l || !u))) {
+  if (n < 0 || m < 0 || (n > 0 && !q) || (m > 0 && (!l || !u)) || !all_finite(q, n) ||
+      (Pp && !csc_ok(n, n, Pp, Pi, Px)) || (m > 0 && !(csc_ok(m, n, Ap, Ai, Ax) && no_nan(l, m) && no_nan(u, m)))) {
     if (out_res) { std::memset(out_res, 0, sizeof(*out_res)); out_res->status = CORE24_INVALID_INPUT; }
     return CORE24_INVALID_INPUT;
   }
@@ -309,7 +328,10 @@ int32_t core24_solve_qp_qpsolvers(
     double* out_y,
     double* out_z_box,
     Core24Result* out_res) {
-  if (n < 0 || m_g < 0 || m_a < 0 || (n > 0 && !q) || (m_g > 0 && (!Gp || !h)) || (m_a > 0 && (!Ap || !b))) {
+  if (n < 0 || m_g < 0 || m_a < 0 || (n > 0 && !q) || (m_g > 0 && !h) || (m_a > 0 && !b) || !all_finite(q, n) ||
+      (Pp && !csc_ok(n, n, Pp, Pi, Px)) || (m_g > 0 && !(csc_ok(m_g, n, Gp, Gi, Gx) && no_nan(h, m_g))) ||
+      (m_a > 0 && !(csc_ok(m_a, n, Ap, Ai, Ax) && all_finite(b, m_a))) ||
+      (lb && !no_nan(lb, n)) || (ub && !no_nan(ub, n))) {
     if (out_res) { std::memset(out_res, 0, sizeof(*out_res)); out_res->status = CORE24_INVALID_INPUT; }
     return CORE24_INVALID_INPUT;
   }

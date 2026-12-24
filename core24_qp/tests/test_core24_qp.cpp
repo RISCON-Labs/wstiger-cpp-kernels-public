@@ -79,6 +79,49 @@ int main() {
     const Core24Result r = solve(k).r;
     check(r.status != CORE24_SOLVED && r.converged == 0, "NaN input is never reported as solved");
   }
+  {  // min 1/2 x^2 + q x with 2 inequality rows, 1 equality row that does nothing, and a box; one bad entry each time
+    const double nn = std::nan(""), oo = INFINITY;
+    struct In {
+      int32_t Pp[2] = {0, 1}, Pi[1] = {0}, Gp[2] = {0, 2}, Gi[2] = {0, 1}, Ap[2] = {0, 0}, Ai[1] = {0};
+      double Px[1] = {1}, q[1] = {-1}, Gx[2] = {1, 1}, h[2] = {5, 6}, Ax[1] = {0}, b[1] = {0}, lb[1] = {-9}, ub[1] = {9};
+    };
+    const auto run = [](const In& k) {
+      Core24Result r; double x = 0, z[2], y[1], zb[1];
+      core24_solve_qp_qpsolvers(1, k.Pp, k.Pi, k.Px, k.q, 2, k.Gp, k.Gi, k.Gx, k.h, 1, k.Ap, k.Ai, k.Ax, k.b, k.lb, k.ub, nullptr,
+                                &x, z, y, zb, &r);
+      return r;
+    };
+    check(run(In{}).status == CORE24_SOLVED, "the unmodified problem is solved");
+    const auto bad = [&](auto edit, const char* what, bool invalid = true) {
+      In k; edit(k);
+      const Core24Result r = run(k);
+      check(r.converged == 0 && r.status != CORE24_SOLVED && (!invalid || r.status == CORE24_INVALID_INPUT), what);
+    };
+    bad([&](In& k) { k.Px[0] = nn; }, "NaN P");
+    bad([&](In& k) { k.q[0] = nn; }, "NaN q");
+    bad([&](In& k) { k.q[0] = oo; }, "infinite q");
+    bad([&](In& k) { k.Gx[1] = nn; }, "NaN G");
+    bad([&](In& k) { k.h[1] = nn; }, "NaN h in a duplicate row");
+    bad([&](In& k) { k.Gp[1] = 1; k.h[1] = nn; }, "NaN h in an empty row");
+    bad([&](In& k) { k.b[0] = nn; }, "NaN b");
+    bad([&](In& k) { k.lb[0] = nn; k.q[0] = 1; }, "NaN lb");
+    bad([&](In& k) { k.ub[0] = nn; }, "NaN ub");
+    bad([&](In& k) { k.Pi[0] = 1; }, "row index of P out of range");
+    bad([&](In& k) { k.Gi[1] = 5; }, "row index of G out of range");
+    bad([&](In& k) { k.Gi[0] = -1; }, "negative row index");
+    bad([&](In& k) { k.Ap[1] = 1; k.Ai[0] = 1; }, "row index of A out of range");
+    bad([&](In& k) { k.Gp[1] = -1; }, "decreasing column pointers");
+    bad([&](In& k) { k.lb[0] = oo; }, "lb = +inf", false);
+    bad([&](In& k) { k.ub[0] = -oo; }, "ub = -inf", false);
+    bad([&](In& k) { k.h[0] = -oo; }, "h = -inf", false);
+    for (int side = 0; side < 2; ++side) {
+      Qp k{1, 1, from_dense({{1}}, 1, 1, true), from_dense({{1}}, 1, 1, false), {0}, {0}, {1}};
+      (side ? k.u : k.l)[0] = nn;
+      check(solve(k).rc == CORE24_INVALID_INPUT, "NaN row bound");
+      k.u[0] = 1; k.l[0] = 0; k.A.i[0] = 3;
+      check(solve(k).rc == CORE24_INVALID_INPUT, "row index out of range");
+    }
+  }
   for (int seed = 0; seed < 40; ++seed) {  // long-only portfolios with a factor covariance
     std::mt19937_64 g(static_cast<unsigned>(seed));
     std::normal_distribution<double> z;

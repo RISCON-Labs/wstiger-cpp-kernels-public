@@ -145,7 +145,8 @@ struct Finisher {
 
   void metrics(double out[4]) const {
     double pr = 0, dr = 0;
-    bool finite = std::isfinite(val(gap));  // std::max would drop a NaN
+    // std::max would drop a NaN, and the products behind the residuals are exact only for moderate values.
+    bool finite = std::isfinite(val(gap)) && usable(x.data(), n) && usable(w.data(), m) && usable(zb.data(), n);
     for (int32_t i = 0; i < m; ++i) {
       const double v = val(rr[size_t(i)]);
       finite = finite && std::isfinite(v);
@@ -501,12 +502,12 @@ Core24Finisher* core24_finish_open(
   if (Pp && !usable_csc(n, n, Pp, Pi, Px)) return nullptr;
   if (m_g > 0) {
     if (!h || !usable_csc(n, m_g, Gp, Gi, Gx) || (z && !usable(z, m_g))) return nullptr;
-    for (int32_t i = 0; i < m_g; ++i) if (!usable(h[i]) && h[i] != kInf) return nullptr;
+    for (int32_t i = 0; i < m_g; ++i) if (!usable(h[i]) && !(h[i] >= 1e20)) return nullptr;
   }
   if (m_a > 0 && (!b || !usable_csc(n, m_a, Ap, Ai, Ax) || !usable(b, m_a) || (y && !usable(y, m_a)))) return nullptr;
   for (int32_t j = 0; j < n; ++j) {
-    if (lb && !usable(lb[j]) && lb[j] != -kInf) return nullptr;
-    if (ub && !usable(ub[j]) && ub[j] != kInf) return nullptr;
+    if (lb && !usable(lb[j]) && !(lb[j] <= -1e20)) return nullptr;  // a huge bound means no bound
+    if (ub && !usable(ub[j]) && !(ub[j] >= 1e20)) return nullptr;
   }
   try {
     auto owner = std::make_unique<Core24Finisher>();

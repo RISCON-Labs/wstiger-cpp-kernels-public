@@ -212,6 +212,25 @@ int main() {
       core24_finish_close(f);
     }
   }
+  {  // the only solution is x = 1.4e211, where double-double products lose their low part
+    const int32_t zero[2] = {0, 0}, ptr[2] = {0, 1}, idx[1] = {0};
+    const double a = 1e-200, b = 142857142857.14285, q = 0, x0 = 0;
+    double out = 0, m[4];
+    Core24Finisher* f = core24_finish_open(1, zero, nullptr, nullptr, &q, 0, nullptr, nullptr, nullptr, nullptr, 1, ptr, idx, &a, &b,
+                                           nullptr, nullptr, tol, tol, tol, 1, &x0, nullptr, nullptr, nullptr);
+    check(!f || core24_finish_variant(f, 0, 1, &out, nullptr, nullptr, nullptr, m) == 0, "no claim when the point itself is out of range");
+    core24_finish_close(f);
+  }
+  {  // finite values that mean "no bound"
+    Point v, a, b; const Qp k = planted(4, v);
+    Qp e = k;
+    for (double& t : e.lb) if (t == -kInf) t = -1e100;
+    for (double& t : e.ub) if (t == kInf) t = 1e300;
+    double m[4];
+    Core24Finisher* f = open(k, v, tol); Core24Finisher* g = open(e, v, tol);
+    check(f && g && finish(k, f, 1, a, m) && finish(e, g, 1, b, m) && a.x == b.x, "a huge bound is treated as no bound");
+    core24_finish_close(f); core24_finish_close(g);
+  }
   {  // problem shapes: no inequality rows, no equality rows, fixed variables, disabled rows
     int found = 0;
     for (int shape = 0; shape < 4; ++shape) for (unsigned seed = 100; seed < 110; ++seed) {
