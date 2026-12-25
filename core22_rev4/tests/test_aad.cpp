@@ -1239,6 +1239,16 @@ static void test_patch4_limits_and_large_exponents() {
   CHECK(grad1([](const AD& x) { return pow(x, 0x1p54); }, -0.5) == 0.0, "underflowed power");
   CHECK(grad1([](const AD& x) { return pow(x, 0x1p54); }, -2.0) == -std::numeric_limits<double>::infinity(), "overflowed power");
   CHECK(grad1([](const AD& x) { return pow(x, 0x1p54); }, 0.0) == 0.0, "power at zero");
+  // The ends of the range: k * a^(k-1) with odd k - 1.
+  constexpr double kInf = std::numeric_limits<double>::infinity();
+  for (const double k : {0x1p53, 0x1p53 + 2, 0x1p54, 0x1p60}) {
+    CHECK(grad1([k](const AD& x) { return pow(x, k); }, -kInf) == -kInf, "d/dx pow(x, %g) at -infinity", k);
+    CHECK(grad1([k](const AD& x) { return pow(x, k); }, kInf) == kInf, "d/dx pow(x, %g) at infinity", k);
+    CHECK(grad1([k](const AD& x) { return pow(x, k); }, -0.0) == 0.0, "d/dx pow(x, %g) at -0", k);
+    CHECK(grad1([k](const AD& x) { return pow(x, -k); }, -kInf) == 0.0, "d/dx pow(x, %g) at -infinity", -k);
+    CHECK(grad1([k](const AD& x) { return pow(x, -k); }, -0.0) == kInf, "d/dx pow(x, %g) at -0", -k);
+    CHECK(grad1([k](const AD& x) { return pow(x, -k); }, 0.0) == -kInf, "d/dx pow(x, %g) at 0", -k);
+  }
 }
 
 int main(int argc, char** argv) {

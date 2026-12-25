@@ -1295,8 +1295,10 @@ struct OpPowK {
   static double f(double a, double k) { return std::pow(a, k); }
   static double d(double a, double v, double k) {
     if (k == 0.0) return 0.0;
-    // From 2^53 on, k is an even integer and k - 1 may round to an even number: take the sign from v / a.
-    if (a < 0.0 && std::fabs(k) >= 0x1p53) return k * (v / a);
+    // From 2^53 on, k is an even integer and k - 1 may round to an even number. Then the sign has to come
+    // from elsewhere: a^(k-1) is v / a, and at -0 and -infinity it is -|a|^(k-1).
+    if (std::signbit(a) && std::fabs(k) >= 0x1p53 && std::isfinite(k)) [[unlikely]]
+      return a < 0.0 && std::isfinite(a) ? k * (v / a) : -k * std::pow(-a, k - 1.0);
     return k * std::pow(a, k - 1.0);
   }
 };
