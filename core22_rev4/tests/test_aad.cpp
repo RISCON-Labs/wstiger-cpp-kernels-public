@@ -280,7 +280,8 @@ static void test_identity_segments_vs_shadow_model() {
   size_t issued = 0;
   auto issue = [&](const AD& h, aad::Tape& t) {
     CHECK(h.id() != 0 && ever.insert(h.id()).second, "identity %llu reissued or zero", (unsigned long long)h.id());
-    CHECK(h.tape_uid() == t.uid() && h.owner_addr() == reinterpret_cast<std::uintptr_t>(&t), "handle provenance");
+    const aad::Tape& other = &t == &ta ? tb : ta;
+    CHECK(t.is_live(h.node(), h.id()) && !other.is_live(h.node(), h.id()), "handle provenance");
     ++issued;
   };
   auto check_all = [&](int step) {
@@ -431,9 +432,10 @@ static void test_stale_foreign_and_no_tape() {
   }
   {  // a new tape at the same address rejects every handle and mark of the destroyed one
     alignas(aad::Tape) unsigned char buf[sizeof(aad::Tape)];
-    AD old_h; aad::Tape::Mark old_m;
+    AD old_h; aad::Tape::Mark old_m; const void* old_addr = nullptr;
     {
       auto* t0 = new (buf) aad::Tape();
+      old_addr = t0;
       { aad::UseTape u(*t0); old_h = 3.0; old_h.make_input(); AD q = old_h * old_h; old_h = q; old_m = t0->mark(); }
       t0->~Tape();
     }
@@ -441,7 +443,7 @@ static void test_stale_foreign_and_no_tape() {
     struct D { aad::Tape* p; ~D() { p->~Tape(); } } guard{t1};
     aad::UseTape u(*t1);
     AD f = 1.0; f.make_input(); AD g = f * f;
-    CHECK(old_h.owner_addr() == reinterpret_cast<std::uintptr_t>(t1) && old_h.node() == g.node(), "address-reuse fixture");
+    CHECK(old_addr == t1 && old_h.node() == g.node() && !t1->is_live(old_h.node(), old_h.id()), "address-reuse fixture");
     const Snap before = snap(*t1);
     CHECK(throws_logic([&] { AD z = old_h + f; (void)z; }) && throws_logic([&] { (void)old_h.adjoint(); }) &&
               throws_logic([&] { t1->rewind(old_m); }) && throws_logic([&] { t1->propagate_to(old_m); }) &&
@@ -837,7 +839,7 @@ static void test_revision3_hot_path() {
 }
 
 // Layout revision 4: expressions capture each AD operand as a Leaf and copy field by field.
-static_assert(QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 1, "these tests describe layout revision 4, patch 1");
+static_assert(QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 2, "these tests describe layout revision 4, patch 2");
 static void test_revision4_expression_capture() {
   {  // an expression object keeps the operands it was built from, also after they are reassigned
     aad::Tape t;
@@ -1008,6 +1010,103 @@ static void test_patch1_operands_of_many_runs() {
   CHECK(n == 11 && covered == 1331, "covered %zu statements on %zu inputs", covered, n);
 }
 
+// Patch 2: a handle is its value, identity and node index, and a statement that mixes active and
+// passive AD operands skips the storage and limit step when the recorder's room test already holds.
+// The same program written with plain doubles in place of the passive handles takes the other path
+// of the recorder, so both must record the same nodes, dependencies and bits and stop at the same
+// statement when a per-instance limit is reached.
+static_assert(sizeof(AD) == 24, "a handle is one value, one identity and one node index");
+struct MixedRun {
+  std::vector<uint64_t> bits_seen;
+  size_t nodes = 0, entries = 0;
+  int stopped_at = -1;
+  bool operator==(const MixedRun&) const = default;
+};
+template <class P>
+static MixedRun mixed_operands_run(uint64_t seed, int statements, int mark_at, size_t max_nodes, size_t max_entries) {
+  aad::Tape t(max_nodes, max_entries); aad::UseTape u(t);
+  Lcg rng{seed};
+  MixedRun out;
+  std::vector<AD> v(4);
+  for (auto& x : v) { x = 0.5 + rng.u01(); x.make_input(); }
+  aad::Tape::Mark m = t.mark();
+  size_t want_nodes = t.nodes(), want_entries = t.entries();
+  for (int i = 0; i < statements; ++i) {
+    if (i == mark_at) m = t.mark();
+    const uint64_t r = rng.next();
+    const P p(0.25 + rng.u01()), q(0.25 + rng.u01());
+    const AD& a = v[size_t(r % v.size())];
+    const AD& b = v[v.size() - 1 - size_t((r >> 16) % 3)];
+    size_t n_act = 0;
+    const Snap before = snap(t);
+    try {
+      AD y;
+      switch ((r >> 32) % 6) {
+        case 0: n_act = 1; y = p * a; break;
+        case 1: n_act = 1; y = a * p + q; break;
+        case 2: n_act = 2; y = (p + a * b) * 0.5; break;
+        case 3: n_act = 2; y = (a * p + q * b) * 0.5; break;
+        case 4: n_act = 3; y = (a * p + b * q + exp(a * -0.1)) * 0.3; break;
+        default: n_act = 1; y = p * q + a * 0.5; break;
+      }
+      ++want_nodes; want_entries += n_act;
+      CHECK(want_nodes <= max_nodes && want_entries <= max_entries, "statement %d accepted beyond a limit", i);
+      CHECK(t.nodes() == want_nodes && t.entries() == want_entries && y.active(), "statement %d recorded %zu nodes, %zu entries", i, t.nodes(), t.entries());
+      CHECK(t.is_live(y.node(), y.id()) && y.node() == aad::Tape::Node(want_nodes - 1), "statement %d returned a wrong handle", i);
+      v.push_back(y);
+      out.bits_seen.push_back(bits(y.value()));
+    } catch (const std::overflow_error&) {
+      CHECK(want_nodes + 1 > max_nodes || want_entries + n_act > max_entries, "statement %d rejected below the limits", i);
+      CHECK(snap(t) == before, "rejected statement %d changed the tape", i);
+      out.stopped_at = i;
+      break;
+    }
+  }
+  out.nodes = t.nodes(); out.entries = t.entries();
+  v.back().adjoint() = 1.0;
+  t.propagate_to(m);
+  for (size_t k = t.nodes(); k-- > 0;) out.bits_seen.push_back(bits(t.adjoint(aad::Tape::Node(k))));
+  t.propagate(aad::Tape::Node(m.nodes()) - 1, 0);
+  for (int i = 0; i < 4; ++i) out.bits_seen.push_back(bits(v[size_t(i)].adjoint()));
+  return out;
+}
+static void test_patch2_passive_operands_and_handles() {
+  Lcg rng{2026};
+  int stopped = 0;
+  for (int trial = 0; trial < 400 && g_fail == 0; ++trial) {
+    const uint64_t seed = rng.next();
+    const int n = 1 + int(rng.next() % 400), mark_at = int(rng.next() % 400);
+    const bool limited = trial % 2 == 1;
+    const size_t max_nodes = limited ? 5 + size_t(rng.next() % 300) : 100000, max_entries = limited ? 4 + size_t(rng.next() % 500) : 100000;
+    const MixedRun handles = mixed_operands_run<AD>(seed, n, mark_at, max_nodes, max_entries);
+    const MixedRun doubles = mixed_operands_run<double>(seed, n, mark_at, max_nodes, max_entries);
+    CHECK(handles == doubles, "trial %d: passive handles and plain doubles recorded different tapes", trial);
+    stopped += handles.stopped_at >= 0;
+  }
+  CHECK(stopped > 50, "limit fixture reached a limit only %d times", stopped);
+  {  // one live operand never vouches for a stale or foreign one, and a passive one hides neither
+    aad::Tape t, other;
+    AD foreign; { aad::UseTape uo(other); foreign = 2.0; foreign.make_input(); }
+    aad::UseTape u(t);
+    AD x = 1.5, pass = 0.5; x.make_input();
+    const auto m = t.mark();
+    AD dead = x * 2.0;
+    t.rewind(m);
+    AD y = x * 3.0;
+    CHECK(dead.node() == y.node() && dead.id() != y.id(), "reused node index fixture");
+    const Snap before = snap(t);
+    CHECK(throws_logic([&] { AD z = pass * dead; (void)z; }) && throws_logic([&] { AD z = pass * x + dead; (void)z; }) &&
+              throws_logic([&] { AD z = dead * pass + y; (void)z; }) && throws_logic([&] { AD z = pass * foreign; (void)z; }) &&
+              throws_logic([&] { AD z = foreign + y * pass; (void)z; }) && throws_logic([&] { (void)dead.adjoint(); }) &&
+              throws_logic([&] { (void)foreign.adjoint(); }) && throws_logic([&] { (void)pass.adjoint(); }) && snap(t) == before,
+          "stale or foreign operand next to a passive one accepted");
+    AD c = y, d; d = c; d = *&d;  // copies carry the same three fields
+    CHECK(d.id() == y.id() && d.node() == y.node() && bits(d.value()) == bits(y.value()) && d.active(), "copy of a live handle");
+    d = pass;
+    CHECK(!d.active() && d.id() == 0 && d.node() == aad::Tape::kPassive && d.value() == 0.5, "copy of a passive handle");
+  }
+}
+
 int main(int argc, char** argv) {
   if (argc == 2 && std::strcmp(argv[1], "--digest") == 0) {
     std::printf("core22 aad digest %016llx %016llx %016llx\n", (unsigned long long)mixed_workload_digest(1, nullptr),
@@ -1036,6 +1135,7 @@ int main(int argc, char** argv) {
   test_revision4_expression_capture();
   test_patch1_identity_runs_and_zeroing();
   test_patch1_operands_of_many_runs();
+  test_patch2_passive_operands_and_handles();
   if (g_fail) { std::printf("%d failures\n", g_fail); return 1; }
   std::printf("core22 aad: all tests passed\n");
   return 0;

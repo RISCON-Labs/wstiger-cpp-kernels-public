@@ -2,7 +2,8 @@
 """Draw practice problem sets for Core 22 Rev 4, shaped like a sealed grading run.
 
   python3 -I rehearsal.py draw --seed 20261225 --sets 6 > rehearsal.json     # write the problems
-  python3 -I rehearsal.py score rehearsal.json gates_rehearsal.json          # count the sets that pass
+  python3 -I rehearsal.py set 3 rehearsal.json > set3.json                   # one set, to time it alone
+  python3 -I rehearsal.py score rehearsal.json gates_rehearsal*.json         # count the sets that pass
 
 Each set has 8 timing problems and 8 accuracy problems: two kinds of each of the four workloads,
 with random sizes and parameters inside GROUND_TRUTH_SPEC.md section 3. A set passes if every
@@ -63,8 +64,10 @@ def draw(seed, sets):
     return suite
 
 
-def score(suite, report):
-    table = report["gates"]["5"]["metrics"]["table"]
+def score(suite, reports):
+    table = {}
+    for report in reports:
+        table.update(report["gates"]["5"]["metrics"]["table"])
     assert set(table) == {p["id"] for p in suite["timing"]}, "the report does not cover every problem"
     sets, pairs = {}, []
     for pid, row in table.items():
@@ -78,15 +81,22 @@ def score(suite, report):
     print(f"pairs with an interval above 1.0: {sum(p[4] for p in pairs)} of {len(pairs)}")
     print("lowest pairs: " + ", ".join(f"{p[2]} {p[3]} {p[0]:.3f} [{p[1]:.3f}]" for p in sorted(pairs)[:6]))
     for g in ("1", "2", "3", "4"):
-        if g in report["gates"]:
-            print(f"gate {g}: {'pass' if report['gates'][g]['pass'] else 'FAIL'}")
+        seen = [report["gates"][g]["pass"] for report in reports if g in report["gates"]]
+        if seen:
+            print(f"gate {g}: {'pass' if all(seen) else 'FAIL'}")
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) == 5 and a[0] == "draw" and a[1] == "--seed" and a[3] == "--sets":
         print(json.dumps(draw(int(a[2]), int(a[4])), indent=1))
-    elif len(a) == 3 and a[0] == "score":
-        score(json.load(open(a[1])), json.load(open(a[2])))
+    elif len(a) == 3 and a[0] == "set":
+        suite = json.load(open(a[2]))
+        for k in ("accuracy", "timing"):
+            suite[k] = [p for p in suite[k] if p["id"].startswith(f"R{a[1]}-")]
+        suite["name"] += f"_set{a[1]}"
+        print(json.dumps(suite, indent=1))
+    elif len(a) >= 3 and a[0] == "score":
+        score(json.load(open(a[1])), [json.load(open(f)) for f in a[2:]])
     else:
         sys.exit(__doc__)

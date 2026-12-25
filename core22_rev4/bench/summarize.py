@@ -9,14 +9,14 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-X86 = os.path.join(HERE, "results", "x86_epyc7r13_gcc13_rev4.1")
-FIRST = os.path.join(HERE, "results", "x86_epyc7r13_gcc13")  # the first version of Rev 4, same server and problems
-INTEL = os.path.join(HERE, "results", "x86_xeon8488c_gcc13_rev4.1")
+RESULTS = os.path.join(HERE, "results")
+AMD, AMD_41 = (os.path.join(RESULTS, f"x86_epyc7r13_gcc13_rev4.{v}") for v in (2, 1))
+INTEL, INTEL_41 = (os.path.join(RESULTS, f"x86_xeon8488c_gcc13_rev4.{v}") for v in (2, 1))
+PRACTICE, SETS = "gates_rehearsal_2026122504_set{}.json", 6
 COLS = ["xad_fast", "codipack_jlin", "xad", "adept", "codipack_jidx", "codipack_plin", "stanmath", "codipack_pidx", "cppad"]
-WORK = {"W1": "Asian options", "W2": "Correlated baskets", "W3": "ODE systems", "W4": "Dense objectives"}
 
 
-def table(name, folder=X86):
+def table(name, folder):
     with open(os.path.join(folder, name), encoding="utf-8") as f:
         return json.load(f)["gates"]["5"]["metrics"]["table"]
 
@@ -25,33 +25,54 @@ def pairs(t):
     return [(v["speedup"], v["ci_lo"], p, c) for p, r in t.items() for c, v in r["competitors"].items() if v.get("gating")]
 
 
-def blocks():
-    t, first = table("gates_dev_ext.json"), table("gates_dev_ext.json", FIRST)
-    out = ["| Problem | Rev 4.1, ms | Rev 4.0 | Rev 3 | " + " | ".join(f"`{c}`" for c in COLS) + " |", "|---|---:|" + "---:|" * (len(COLS) + 2)]
+def speed_table(folder, previous):
+    """Time of every library over the time of Rev 4.2, with the lower end of the 95% interval.
+
+    Rev 4.1 was timed in another session, in which the whole server may have run faster or slower.
+    Rev 3 was timed in both, so the Rev 4.1 column compares the two versions through Rev 3.
+    """
+    t, before = table("gates_dev_ext.json", folder), table("gates_dev_ext.json", previous)
+    out = ["| Problem | Rev 4.2, ms | Rev 4.1 | Rev 3 | " + " | ".join(f"`{c}`" for c in COLS) + " |", "|---|---:|" + "---:|" * (len(COLS) + 2)]
     for p, r in t.items():
-        cells = [f"{first[p]['ours_ms'] / r['ours_ms']:.2f}", f"{r['competitors']['wstiger_v3']['speedup']:.2f}"]
+        v3, v3_before = (x[p]["competitors"]["wstiger_v3"]["speedup"] for x in (t, before))
+        cells = [f"{v3 / v3_before:.2f}", f"{v3:.2f}"]
         for c in COLS:
             v = r["competitors"][c]
             s = f"{v['speedup']:.2f} [{v['ci_lo']:.2f}]"
             cells.append(s if v["ci_lo"] > 1 else f"**{s}**")
         out.append(f"| `{p}` | {r['ours_ms']:.3f} | " + " | ".join(cells) + " |")
-    b = ["\n".join(out)]
-    q = pairs(t)
-    b.append(f"{sum(x[1] > 1 for x in q)} of {len(q)} pairs meet the criterion. The closest is {min(q)[0]:.2f} [{min(q)[1]:.2f}], `{min(q)[2]}` against `{min(q)[3]}`.")
-    r = table("gates_rehearsal_2026122502.json")
-    sets = {}
-    for s, lo, p, c in pairs(r):
-        sets.setdefault(p.split("-")[0], []).append((lo > 1, s, lo, p, c))
-    n = [x for v in sets.values() for x in v]
-    rows = ["| Practice set | Pairs that meet the criterion | Closest pair |", "|---|---:|---|"]
-    for k, v in sorted(sets.items()):
-        m = min(v, key=lambda x: x[1])
-        rows.append(f"| {k[1:]} | {sum(x[0] for x in v)} of {len(v)} | `{m[3].split('-', 1)[1]}` against `{m[4]}` {m[1]:.2f} [{m[2]:.2f}] |")
+    q = sorted(pairs(t))
+    miss = [f"`{p}` against `{c}` {s:.2f} [{lo:.2f}]" for s, lo, p, c in q if lo <= 1]
+    text = f"{len(q) - len(miss)} of {len(q)} pairs meet the criterion. "
+    text += f"The others are {', '.join(miss)}." if miss else f"The closest is {q[0][0]:.2f} [{q[0][1]:.2f}], `{q[0][2]}` against `{q[0][3]}`."
+    return ["\n".join(out), text]
+
+
+def practice_sets(folder):
+    """{set: [(ratio, lower end, problem, library), ...]}; each set is its own run, and a set without a file was not run."""
+    ran = [k for k in range(1, SETS + 1) if os.path.exists(os.path.join(folder, PRACTICE.format(k)))]
+    return {k: [(s, lo, p.split("-", 1)[1], c) for s, lo, p, c in pairs(table(PRACTICE.format(k), folder))] for k in ran}
+
+
+def blocks():
+    b = speed_table(AMD, AMD_41) + speed_table(INTEL, INTEL_41)
+    amd, intel = practice_sets(AMD), practice_sets(INTEL)
+
+    def cell(v):
+        if v is None:
+            return "not run | "
+        m = min(v)
+        return f"{sum(x[1] > 1 for x in v)} of {len(v)} | `{m[2]}` against `{m[3]}` {m[0]:.2f} [{m[1]:.2f}]"
+
+    rows = ["| Practice set | AMD | Closest pair | Intel | Closest pair |", "|---|---:|---|---:|---|"]
+    rows += [f"| {k} | {cell(amd.get(k))} | {cell(intel.get(k))} |" for k in range(1, SETS + 1)]
     b.append("\n".join(rows))
-    b.append(f"{sum(all(x[0] for x in v) for v in sets.values())} of {len(sets)} sets passed, with {sum(x[0] for x in n)} of {len(n)} pairs.")
-    q = pairs(table("gates_dev_ext.json", INTEL))
-    miss = [f"`{p}` against `{c}` {s:.2f} [{lo:.2f}]" for s, lo, p, c in sorted(q) if lo <= 1]
-    b.append(f"{len(q) - len(miss)} of {len(q)} pairs meet the criterion there. The others are {', '.join(miss[:-1])}, and {miss[-1]}.")
+
+    def total(sets):
+        n = [x for v in sets.values() for x in v]
+        return f"{sum(x[1] > 1 for x in n)} of {len(n)} pairs and {sum(all(x[1] > 1 for x in v) for v in sets.values())} of {len(sets)} sets"
+
+    b.append(f"On AMD, {total(amd)} pass. On Intel, {total(intel)} pass.")
     return b
 
 

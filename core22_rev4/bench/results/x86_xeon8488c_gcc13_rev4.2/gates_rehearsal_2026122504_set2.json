@@ -1,0 +1,1221 @@
+{
+ "suite": "rehearsal_2026122504_set2",
+ "started_utc": "2026-12-25T07:58:28Z",
+ "host": {
+  "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+ },
+ "gates": {
+  "5": {
+   "name": "Same-hardware speedup vs all competitors",
+   "pass": false,
+   "details": [
+    "paired bootstrap over 9 rounds (per-round best of 5 repeats, 1 warm-up), competitor = best valid mode per library; pass needs CI95 lower bound > 1.0 for every competitor on every timing problem AND a valid configuration of every compiled library family on every timing problem; libraries: Adept, CoDiPack, CppAD, Stan Math, XAD",
+    "R2-T-W1-k1: wstiger_v4/rewind 1.003 ms (plain double evaluation 0.298 ms, gradient/primal 3.36x)",
+    "    adept          mono          1.230 ms  speedup  1.23x  CI95 [1.22, 1.24]",
+    "    codipack_jidx  rewind        1.697 ms  speedup  1.69x  CI95 [1.68, 1.71]",
+    "    codipack_jlin  rewind        1.218 ms  speedup  1.22x  CI95 [1.20, 1.23]",
+    "    codipack_pidx  mono          4.598 ms  speedup  4.59x  CI95 [4.54, 4.65]",
+    "    codipack_plin  rewind        2.314 ms  speedup  2.31x  CI95 [2.28, 2.33]",
+    "    cppad          replay_opt    3.524 ms  speedup  3.51x  CI95 [3.48, 3.55]",
+    "    stanmath       rewind        2.552 ms  speedup  2.55x  CI95 [2.54, 2.57]",
+    "    wstiger_v1     rewind        4.280 ms  speedup  4.29x  CI95 [4.22, 4.37]  (informational)",
+    "    wstiger_v2     rewind        1.151 ms  speedup  1.14x  CI95 [1.14, 1.15]  (informational)",
+    "    wstiger_v3     mono          1.052 ms  speedup  1.05x  CI95 [1.04, 1.06]  (informational)",
+    "    xad            rewind        1.557 ms  speedup  1.55x  CI95 [1.51, 1.59]",
+    "    xad_fast       rewind        1.570 ms  speedup  1.58x  CI95 [1.55, 1.61]",
+    "R2-T-W1-k3: wstiger_v4/rewind 0.834 ms (plain double evaluation 0.262 ms, gradient/primal 3.19x)",
+    "    adept          mono          1.019 ms  speedup  1.22x  CI95 [1.21, 1.23]",
+    "    codipack_jidx  rewind        1.408 ms  speedup  1.70x  CI95 [1.68, 1.71]",
+    "    codipack_jlin  rewind        0.987 ms  speedup  1.18x  CI95 [1.16, 1.20]",
+    "    codipack_pidx  mono          4.181 ms  speedup  5.00x  CI95 [4.96, 5.04]",
+    "    codipack_plin  rewind        1.948 ms  speedup  2.33x  CI95 [2.30, 2.36]",
+    "    cppad          replay_opt    3.041 ms  speedup  3.64x  CI95 [3.60, 3.68]",
+    "    stanmath       rewind        2.219 ms  speedup  2.67x  CI95 [2.63, 2.70]",
+    "    wstiger_v1     rewind        3.680 ms  speedup  4.40x  CI95 [4.35, 4.44]  (informational)",
+    "    wstiger_v2     rewind        0.950 ms  speedup  1.14x  CI95 [1.13, 1.16]  (informational)",
+    "    wstiger_v3     mono          0.872 ms  speedup  1.04x  CI95 [1.03, 1.05]  (informational)",
+    "    xad            rewind        1.144 ms  speedup  1.37x  CI95 [1.35, 1.39]",
+    "    xad_fast       rewind        1.167 ms  speedup  1.40x  CI95 [1.38, 1.42]",
+    "R2-T-W2-k0: wstiger_v4/mono 1.950 ms (plain double evaluation 0.596 ms, gradient/primal 3.27x)",
+    "    adept          checkpoint    2.495 ms  speedup  1.28x  CI95 [1.26, 1.30]",
+    "    codipack_jidx  rewind        2.718 ms  speedup  1.39x  CI95 [1.37, 1.40]",
+    "    codipack_jlin  rewind        1.863 ms  speedup  0.98x  CI95 [0.94, 1.02]  FAIL",
+    "    codipack_pidx  mono          6.136 ms  speedup  3.14x  CI95 [3.11, 3.16]",
+    "    codipack_plin  rewind        3.325 ms  speedup  1.71x  CI95 [1.68, 1.75]",
+    "    cppad          replay_opt    5.043 ms  speedup  2.57x  CI95 [2.54, 2.59]",
+    "    stanmath       rewind        4.085 ms  speedup  2.09x  CI95 [2.06, 2.11]",
+    "    wstiger_v1     rewind        7.061 ms  speedup  3.61x  CI95 [3.57, 3.63]  (informational)",
+    "    wstiger_v2     rewind        4.468 ms  speedup  2.29x  CI95 [2.25, 2.34]  (informational)",
+    "    wstiger_v3     rewind        4.193 ms  speedup  2.18x  CI95 [2.12, 2.26]  (informational)",
+    "    xad            rewind        2.258 ms  speedup  1.17x  CI95 [1.14, 1.21]",
+    "    xad_fast       rewind        2.074 ms  speedup  1.08x  CI95 [1.05, 1.11]",
+    "R2-T-W2-k2: wstiger_v4/rewind 1.147 ms (plain double evaluation 0.207 ms, gradient/primal 5.54x)",
+    "    adept          checkpoint    1.718 ms  speedup  1.50x  CI95 [1.48, 1.51]",
+    "    codipack_jidx  rewind        2.133 ms  speedup  1.87x  CI95 [1.86, 1.88]",
+    "    codipack_jlin  rewind        1.456 ms  speedup  1.27x  CI95 [1.27, 1.28]",
+    "    codipack_pidx  mono          4.998 ms  speedup  4.37x  CI95 [4.33, 4.41]",
+    "    codipack_plin  rewind        2.613 ms  speedup  2.28x  CI95 [2.26, 2.30]",
+    "    cppad          replay        3.431 ms  speedup  3.00x  CI95 [2.97, 3.02]",
+    "    stanmath       rewind        2.809 ms  speedup  2.47x  CI95 [2.43, 2.51]",
+    "    wstiger_v1     rewind        4.794 ms  speedup  4.22x  CI95 [4.16, 4.29]  (informational)",
+    "    wstiger_v2     rewind        3.101 ms  speedup  2.72x  CI95 [2.67, 2.79]  (informational)",
+    "    wstiger_v3     mono          2.820 ms  speedup  2.49x  CI95 [2.45, 2.53]  (informational)",
+    "    xad            mono          2.720 ms  speedup  2.38x  CI95 [2.36, 2.39]",
+    "    xad_fast       rewind        2.425 ms  speedup  2.12x  CI95 [2.10, 2.14]",
+    "R2-T-W3-k0: wstiger_v4/mono 4.110 ms (plain double evaluation 0.167 ms, gradient/primal 24.61x)",
+    "    adept          checkpoint    6.591 ms  speedup  1.61x  CI95 [1.58, 1.64]",
+    "    codipack_jidx  mono          6.784 ms  speedup  1.66x  CI95 [1.62, 1.70]",
+    "    codipack_jlin  rewind        5.438 ms  speedup  1.33x  CI95 [1.31, 1.35]",
+    "    codipack_pidx  mono          9.192 ms  speedup  2.30x  CI95 [2.21, 2.42]",
+    "    codipack_plin  rewind        6.052 ms  speedup  1.48x  CI95 [1.45, 1.51]",
+    "    cppad          replay       11.380 ms  speedup  2.78x  CI95 [2.73, 2.84]",
+    "    stanmath       rewind        8.519 ms  speedup  2.02x  CI95 [1.97, 2.07]",
+    "    wstiger_v1     rewind       16.565 ms  speedup  4.05x  CI95 [3.98, 4.12]  (informational)",
+    "    wstiger_v2     mono          5.021 ms  speedup  1.23x  CI95 [1.20, 1.25]  (informational)",
+    "    wstiger_v3     mono          4.625 ms  speedup  1.13x  CI95 [1.09, 1.16]  (informational)",
+    "    xad            rewind        9.122 ms  speedup  2.23x  CI95 [2.19, 2.27]",
+    "    xad_fast       rewind        9.052 ms  speedup  2.21x  CI95 [2.16, 2.25]",
+    "R2-T-W3-k2: wstiger_v4/rewind 0.299 ms (plain double evaluation 0.134 ms, gradient/primal 2.24x)",
+    "    adept          checkpoint    0.403 ms  speedup  1.34x  CI95 [1.33, 1.36]",
+    "    codipack_jidx  rewind        0.618 ms  speedup  2.07x  CI95 [2.05, 2.10]",
+    "    codipack_jlin  mono          0.345 ms  speedup  1.15x  CI95 [1.14, 1.16]",
+    "    codipack_pidx  mono          2.566 ms  speedup  8.57x  CI95 [8.49, 8.66]",
+    "    codipack_plin  rewind        1.013 ms  speedup  3.39x  CI95 [3.36, 3.42]",
+    "    cppad          replay        1.032 ms  speedup  3.46x  CI95 [3.41, 3.51]",
+    "    stanmath       rewind        0.896 ms  speedup  2.99x  CI95 [2.96, 3.02]",
+    "    wstiger_v1     rewind        1.783 ms  speedup  5.96x  CI95 [5.90, 6.01]  (informational)",
+    "    wstiger_v2     rewind        0.539 ms  speedup  1.80x  CI95 [1.77, 1.82]  (informational)",
+    "    wstiger_v3     mono          0.450 ms  speedup  1.51x  CI95 [1.49, 1.53]  (informational)",
+    "    xad            mono          0.528 ms  speedup  1.76x  CI95 [1.73, 1.78]",
+    "    xad_fast       rewind        0.514 ms  speedup  1.71x  CI95 [1.69, 1.72]",
+    "R2-T-W4-k1: wstiger_v4/mono 0.107 ms (plain double evaluation 0.016 ms, gradient/primal 6.50x)",
+    "    adept          mono          0.169 ms  speedup  1.60x  CI95 [1.57, 1.63]",
+    "    codipack_jidx  rewind        0.413 ms  speedup  3.92x  CI95 [3.88, 3.97]",
+    "    codipack_jlin  rewind        0.122 ms  speedup  1.17x  CI95 [1.14, 1.20]",
+    "    codipack_pidx  mono          2.249 ms  speedup 21.17x  CI95 [20.88, 21.49]",
+    "    codipack_plin  rewind        0.719 ms  speedup  6.77x  CI95 [6.65, 6.88]",
+    "    cppad          replay_opt    0.523 ms  speedup  4.91x  CI95 [4.81, 5.01]",
+    "    stanmath       rewind        0.402 ms  speedup  3.83x  CI95 [3.73, 3.93]",
+    "    wstiger_v1     rewind        0.456 ms  speedup  4.42x  CI95 [4.30, 4.57]  (informational)",
+    "    wstiger_v2     rewind        0.133 ms  speedup  1.27x  CI95 [1.25, 1.30]  (informational)",
+    "    wstiger_v3     mono          0.120 ms  speedup  1.13x  CI95 [1.10, 1.15]  (informational)",
+    "    xad            rewind        0.159 ms  speedup  1.51x  CI95 [1.48, 1.54]",
+    "    xad_fast       rewind        0.146 ms  speedup  1.41x  CI95 [1.37, 1.46]",
+    "R2-T-W4-k2: wstiger_v4/mono 0.126 ms (plain double evaluation 0.038 ms, gradient/primal 3.33x)",
+    "    adept          mono          0.193 ms  speedup  1.41x  CI95 [1.25, 1.55]",
+    "    codipack_jidx  mono          0.442 ms  speedup  3.23x  CI95 [2.85, 3.56]",
+    "    codipack_jlin  mono          0.165 ms  speedup  1.21x  CI95 [1.06, 1.34]",
+    "    codipack_pidx  mono          2.380 ms  speedup 17.32x  CI95 [15.27, 19.15]",
+    "    codipack_plin  mono          0.829 ms  speedup  6.07x  CI95 [5.34, 6.72]",
+    "    cppad          replay        0.526 ms  speedup  3.83x  CI95 [3.37, 4.23]",
+    "    stanmath       rewind        0.386 ms  speedup  2.81x  CI95 [2.48, 3.11]",
+    "    wstiger_v1     rewind        0.485 ms  speedup  3.54x  CI95 [3.11, 3.92]  (informational)",
+    "    wstiger_v2     mono          0.135 ms  speedup  0.99x  CI95 [0.87, 1.09]  (informational)",
+    "    wstiger_v3     mono          0.130 ms  speedup  0.95x  CI95 [0.83, 1.05]  (informational)",
+    "    xad            mono          0.216 ms  speedup  1.58x  CI95 [1.38, 1.75]",
+    "    xad_fast       rewind        0.209 ms  speedup  1.60x  CI95 [1.34, 1.89]"
+   ],
+   "metrics": {
+    "table": {
+     "R2-T-W1-k1": {
+      "ours_ms": 1.002765,
+      "ours_mode": "rewind",
+      "primal_ms": 0.298151,
+      "ours_over_primal": 3.363279009629349,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 1.229627,
+        "speedup": 1.2276081496525753,
+        "ci_lo": 1.2201917436135412,
+        "ci_hi": 1.2367709735707446,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.697061,
+        "speedup": 1.6924929319097552,
+        "ci_lo": 1.6762541212969404,
+        "ci_hi": 1.7097871948253203,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.218174,
+        "speedup": 1.2192152870171382,
+        "ci_lo": 1.204685099340185,
+        "ci_hi": 1.233662428697296,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 4.597923,
+        "speedup": 4.593990299920035,
+        "ci_lo": 4.541539695129525,
+        "ci_hi": 4.645964917508391,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.314,
+        "speedup": 2.3068289495385863,
+        "ci_lo": 2.2838861236307104,
+        "ci_hi": 2.3272510222526384,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay_opt",
+        "ms": 3.523647,
+        "speedup": 3.5131870813465316,
+        "ci_lo": 3.4770269908299274,
+        "ci_hi": 3.5514312450605012,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.552382,
+        "speedup": 2.551023612546586,
+        "ci_lo": 2.5367042791452543,
+        "ci_hi": 2.5665398004189335,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 4.280361,
+        "speedup": 4.286882267885272,
+        "ci_lo": 4.218098356940817,
+        "ci_hi": 4.3713846723790315,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.150994,
+        "speedup": 1.1449768446231943,
+        "ci_lo": 1.138883011186435,
+        "ci_hi": 1.1508739261002927,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 1.052106,
+        "speedup": 1.0466157262037352,
+        "ci_lo": 1.037314597437631,
+        "ci_hi": 1.0565807084755183,
+        "gating": false,
+        "pass": true
+       },
+       "xad": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.557137,
+        "speedup": 1.5491769361431842,
+        "ci_lo": 1.5115582360844049,
+        "ci_hi": 1.5862244974614352,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.570452,
+        "speedup": 1.5774669951808318,
+        "ci_lo": 1.5464116777398689,
+        "ci_hi": 1.6086934446730141,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     },
+     "R2-T-W1-k3": {
+      "ours_ms": 0.833571,
+      "ours_mode": "rewind",
+      "primal_ms": 0.261516,
+      "ours_over_primal": 3.1874569815995963,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 1.018638,
+        "speedup": 1.2221092910491054,
+        "ci_lo": 1.2148065633233498,
+        "ci_hi": 1.2293825599641708,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.408437,
+        "speedup": 1.69549306946016,
+        "ci_lo": 1.6767250587191393,
+        "ci_hi": 1.7147248195192089,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.986768,
+        "speedup": 1.179268059212707,
+        "ci_lo": 1.160703441145944,
+        "ci_hi": 1.1988634565852447,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 4.180777,
+        "speedup": 5.001335576511435,
+        "ci_lo": 4.95574793511408,
+        "ci_hi": 5.042506654141216,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.947889,
+        "speedup": 2.330146440449909,
+        "ci_lo": 2.3016408984072108,
+        "ci_hi": 2.3571300085642326,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay_opt",
+        "ms": 3.041418,
+        "speedup": 3.644616541912717,
+        "ci_lo": 3.5954426993183684,
+        "ci_hi": 3.67793382895334,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.219263,
+        "speedup": 2.6660266035036018,
+        "ci_lo": 2.6303473251506886,
+        "ci_hi": 2.7032945094662186,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 3.68044,
+        "speedup": 4.397079901460543,
+        "ci_lo": 4.3458714246809125,
+        "ci_hi": 4.440431196344598,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.950371,
+        "speedup": 1.142961687632829,
+        "ci_lo": 1.12979103945227,
+        "ci_hi": 1.155340686076424,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.872152,
+        "speedup": 1.042338711886908,
+        "ci_lo": 1.033200107599812,
+        "ci_hi": 1.050962593911801,
+        "gating": false,
+        "pass": true
+       },
+       "xad": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.144314,
+        "speedup": 1.3674932000412878,
+        "ci_lo": 1.3466257011353278,
+        "ci_hi": 1.3901408787984442,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.166521,
+        "speedup": 1.4004877739219772,
+        "ci_lo": 1.3825344221491407,
+        "ci_hi": 1.4186097364638215,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     },
+     "R2-T-W2-k0": {
+      "ours_ms": 1.950062,
+      "ours_mode": "mono",
+      "primal_ms": 0.595812,
+      "ours_over_primal": 3.2729485139607797,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "checkpoint",
+        "ms": 2.495112,
+        "speedup": 1.284109721332414,
+        "ci_lo": 1.263434361570409,
+        "ci_hi": 1.3044294481409253,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.717509,
+        "speedup": 1.3895570964005128,
+        "ci_lo": 1.3714529868003886,
+        "ci_hi": 1.4026453557507097,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.862999,
+        "speedup": 0.9760555092957633,
+        "ci_lo": 0.9446593305636906,
+        "ci_hi": 1.024557352672601,
+        "gating": true,
+        "pass": false
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 6.135774,
+        "speedup": 3.1359350849486725,
+        "ci_lo": 3.106323222941574,
+        "ci_hi": 3.163608201184143,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 3.324982,
+        "speedup": 1.712147478043741,
+        "ci_lo": 1.6805213724358843,
+        "ci_hi": 1.7484838887834024,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay_opt",
+        "ms": 5.043131,
+        "speedup": 2.570653016211631,
+        "ci_lo": 2.541914035734646,
+        "ci_hi": 2.5943266778654226,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 4.085306,
+        "speedup": 2.0864649736598904,
+        "ci_lo": 2.0624392052220135,
+        "ci_hi": 2.111103460846813,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 7.061003,
+        "speedup": 3.6075822440021663,
+        "ci_lo": 3.5708206743100424,
+        "ci_hi": 3.6347755015205325,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 4.467684,
+        "speedup": 2.2933311360612363,
+        "ci_lo": 2.2470522303722023,
+        "ci_hi": 2.336347206475792,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 4.193288,
+        "speedup": 2.1821275619411105,
+        "ci_lo": 2.121344452915696,
+        "ci_hi": 2.256807767103403,
+        "gating": false,
+        "pass": true
+       },
+       "xad": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.257833,
+        "speedup": 1.1711396182110072,
+        "ci_lo": 1.1423099869673647,
+        "ci_hi": 1.2073050791479563,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.073804,
+        "speedup": 1.0791842569841401,
+        "ci_lo": 1.0530598279062033,
+        "ci_hi": 1.109626698378757,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     },
+     "R2-T-W2-k2": {
+      "ours_ms": 1.146756,
+      "ours_mode": "rewind",
+      "primal_ms": 0.207059,
+      "ours_over_primal": 5.538305507125989,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "checkpoint",
+        "ms": 1.717686,
+        "speedup": 1.4975175449312679,
+        "ci_lo": 1.4800155635064605,
+        "ci_hi": 1.5145301849550803,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.133093,
+        "speedup": 1.8681097736687384,
+        "ci_lo": 1.8553368112368205,
+        "ci_hi": 1.8827847170460263,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.456292,
+        "speedup": 1.2745149151544657,
+        "ci_lo": 1.2652954682492092,
+        "ci_hi": 1.2835142009689573,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 4.997906,
+        "speedup": 4.371094842837034,
+        "ci_lo": 4.326705329139772,
+        "ci_hi": 4.4132835791614795,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.613475,
+        "speedup": 2.2795610859160633,
+        "ci_lo": 2.260797654093436,
+        "ci_hi": 2.2979084796017437,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay",
+        "ms": 3.43132,
+        "speedup": 2.9963784719786366,
+        "ci_lo": 2.9747891954386785,
+        "ci_hi": 3.0192325784548024,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.809389,
+        "speedup": 2.466695007762303,
+        "ci_lo": 2.4335292848500067,
+        "ci_hi": 2.5101697238959595,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 4.794012,
+        "speedup": 4.219541307008754,
+        "ci_lo": 4.1644483952252696,
+        "ci_hi": 4.285809483434057,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 3.100775,
+        "speedup": 2.7213731238481205,
+        "ci_lo": 2.6742363116927272,
+        "ci_hi": 2.7873813990311467,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 2.819817,
+        "speedup": 2.488035880789295,
+        "ci_lo": 2.452446698994539,
+        "ci_hi": 2.5327793808219004,
+        "gating": false,
+        "pass": true
+       },
+       "xad": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 2.720418,
+        "speedup": 2.3765896651694596,
+        "ci_lo": 2.363844799461957,
+        "ci_hi": 2.3902137219339648,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 2.424871,
+        "speedup": 2.118429660864907,
+        "ci_lo": 2.100458511649738,
+        "ci_hi": 2.1383900161980116,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     },
+     "R2-T-W3-k0": {
+      "ours_ms": 4.109851,
+      "ours_mode": "mono",
+      "primal_ms": 0.16703,
+      "ours_over_primal": 24.605466083937017,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "checkpoint",
+        "ms": 6.590508,
+        "speedup": 1.61432730337465,
+        "ci_lo": 1.5847184149894415,
+        "ci_hi": 1.6437882929841106,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 6.784497,
+        "speedup": 1.6611835682753535,
+        "ci_lo": 1.62456787408302,
+        "ci_hi": 1.6956862722132429,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 5.437675,
+        "speedup": 1.3308121837479279,
+        "ci_lo": 1.3072081854608757,
+        "ci_hi": 1.3543846064187681,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 9.191843,
+        "speedup": 2.295144319997399,
+        "ci_lo": 2.207134910048089,
+        "ci_hi": 2.424224868823786,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 6.051527,
+        "speedup": 1.4790214299560065,
+        "ci_lo": 1.4526149844448977,
+        "ci_hi": 1.5053115032918412,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay",
+        "ms": 11.380112,
+        "speedup": 2.78313256481252,
+        "ci_lo": 2.7287422165707347,
+        "ci_hi": 2.83744142280234,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 8.519249,
+        "speedup": 2.021851281482496,
+        "ci_lo": 1.972607953744191,
+        "ci_hi": 2.0712824626873223,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 16.564935,
+        "speedup": 4.054219539466789,
+        "ci_lo": 3.981844959878611,
+        "ci_hi": 4.122839710726925,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 5.021403,
+        "speedup": 1.227037116821249,
+        "ci_lo": 1.2036573895291924,
+        "ci_hi": 1.2491375280391663,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 4.625378,
+        "speedup": 1.126149738192401,
+        "ci_lo": 1.0938162724668425,
+        "ci_hi": 1.1563726395752398,
+        "gating": false,
+        "pass": true
+       },
+       "xad": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 9.121535,
+        "speedup": 2.2296296698796265,
+        "ci_lo": 2.185625209490824,
+        "ci_hi": 2.2724599198538415,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 9.052201,
+        "speedup": 2.2087099263034404,
+        "ci_lo": 2.1649161938466137,
+        "ci_hi": 2.254822821381306,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     },
+     "R2-T-W3-k2": {
+      "ours_ms": 0.299303,
+      "ours_mode": "rewind",
+      "primal_ms": 0.133891,
+      "ours_over_primal": 2.2354228439551576,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "checkpoint",
+        "ms": 0.402873,
+        "speedup": 1.3448624589178204,
+        "ci_lo": 1.3333530312754178,
+        "ci_hi": 1.3571290202732376,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.617688,
+        "speedup": 2.0727060083694364,
+        "ci_lo": 2.050721076982564,
+        "ci_hi": 2.0963239837969962,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.344502,
+        "speedup": 1.148379447564435,
+        "ci_lo": 1.1354804380347552,
+        "ci_hi": 1.1618548036472975,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 2.566366,
+        "speedup": 8.57065587803075,
+        "ci_lo": 8.487141840691995,
+        "ci_hi": 8.65687827556105,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.013061,
+        "speedup": 3.386890987935317,
+        "ci_lo": 3.355002051095207,
+        "ci_hi": 3.415243279731749,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay",
+        "ms": 1.031982,
+        "speedup": 3.45760031769312,
+        "ci_lo": 3.4091191001893995,
+        "ci_hi": 3.5103471603177243,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.89579,
+        "speedup": 2.9866128911964243,
+        "ci_lo": 2.9563712235449566,
+        "ci_hi": 3.015474294610105,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 1.782746,
+        "speedup": 5.9555233524081945,
+        "ci_lo": 5.902705230666581,
+        "ci_hi": 6.006870454292047,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.539161,
+        "speedup": 1.7954064336230324,
+        "ci_lo": 1.7706331347869286,
+        "ci_hi": 1.8179044723924302,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.450462,
+        "speedup": 1.5076267139382835,
+        "ci_lo": 1.4893179175915776,
+        "ci_hi": 1.5325892803763994,
+        "gating": false,
+        "pass": true
+       },
+       "xad": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.528051,
+        "speedup": 1.7589551321318715,
+        "ci_lo": 1.72697136994741,
+        "ci_hi": 1.7827487475812456,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.513598,
+        "speedup": 1.708290069148935,
+        "ci_lo": 1.6925601345521701,
+        "ci_hi": 1.724120127453409,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     },
+     "R2-T-W4-k1": {
+      "ours_ms": 0.106915,
+      "ours_mode": "mono",
+      "primal_ms": 0.016453,
+      "ours_over_primal": 6.498207013918434,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.169388,
+        "speedup": 1.5967369115498198,
+        "ci_lo": 1.5695467481007006,
+        "ci_hi": 1.6287770081443917,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.412643,
+        "speedup": 3.918000970090465,
+        "ci_lo": 3.8753057165623312,
+        "ci_hi": 3.9689432759312524,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.122477,
+        "speedup": 1.1677513856518027,
+        "ci_lo": 1.1428281616639984,
+        "ci_hi": 1.1976903448706793,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 2.248745,
+        "speedup": 21.17283865088253,
+        "ci_lo": 20.881338715946356,
+        "ci_hi": 21.49108692247107,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.719054,
+        "speedup": 6.766337371181603,
+        "ci_lo": 6.652978828382983,
+        "ci_hi": 6.875179428320832,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay_opt",
+        "ms": 0.522767,
+        "speedup": 4.907096291152045,
+        "ci_lo": 4.810130458513741,
+        "ci_hi": 5.00673155738637,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.402052,
+        "speedup": 3.8280601711879774,
+        "ci_lo": 3.730277290236156,
+        "ci_hi": 3.933862000925681,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.456483,
+        "speedup": 4.4216862699634945,
+        "ci_lo": 4.301909169959743,
+        "ci_hi": 4.566788153495582,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.133397,
+        "speedup": 1.2721978045260518,
+        "ci_lo": 1.2509984933843856,
+        "ci_hi": 1.2991521871547878,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.120216,
+        "speedup": 1.129039708208316,
+        "ci_lo": 1.1026442377940238,
+        "ci_hi": 1.1544977090581863,
+        "gating": false,
+        "pass": true
+       },
+       "xad": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.159078,
+        "speedup": 1.5074632714725302,
+        "ci_lo": 1.4800053523310828,
+        "ci_hi": 1.5362641624394264,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.145933,
+        "speedup": 1.4116554192521276,
+        "ci_lo": 1.3696608000468948,
+        "ci_hi": 1.46002578782688,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     },
+     "R2-T-W4-k2": {
+      "ours_ms": 0.126269,
+      "ours_mode": "mono",
+      "primal_ms": 0.037956,
+      "ours_over_primal": 3.326720413109917,
+      "competitors": {
+       "adept": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.1925,
+        "speedup": 1.4091015280445947,
+        "ci_lo": 1.2474288456599447,
+        "ci_hi": 1.5512473576467127,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.44195,
+        "speedup": 3.2259504051991303,
+        "ci_lo": 2.8483507641777623,
+        "ci_hi": 3.557774041322182,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_jlin": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.165198,
+        "speedup": 1.2091102081841227,
+        "ci_lo": 1.0634397672326314,
+        "ci_hi": 1.342099514606771,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_pidx": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 2.379983,
+        "speedup": 17.317975215874565,
+        "ci_lo": 15.271977854221337,
+        "ci_hi": 19.154322618750896,
+        "gating": true,
+        "pass": true
+       },
+       "codipack_plin": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.828948,
+        "speedup": 6.065930305822594,
+        "ci_lo": 5.33769658831551,
+        "ci_hi": 6.715547708027094,
+        "gating": true,
+        "pass": true
+       },
+       "cppad": {
+        "valid": true,
+        "mode": "replay",
+        "ms": 0.525778,
+        "speedup": 3.825994097500591,
+        "ci_lo": 3.3730432023392174,
+        "ci_hi": 4.234575084373895,
+        "gating": true,
+        "pass": true
+       },
+       "stanmath": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.385791,
+        "speedup": 2.8126031423441087,
+        "ci_lo": 2.478733364190446,
+        "ci_hi": 3.1102351119704985,
+        "gating": true,
+        "pass": true
+       },
+       "wstiger_v1": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.484607,
+        "speedup": 3.53765558917791,
+        "ci_lo": 3.11362848986424,
+        "ci_hi": 3.9236131812181716,
+        "gating": false,
+        "pass": true
+       },
+       "wstiger_v2": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.135367,
+        "speedup": 0.9859037468673496,
+        "ci_lo": 0.867619960652882,
+        "ci_hi": 1.0897719340798107,
+        "gating": false,
+        "pass": false
+       },
+       "wstiger_v3": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.130373,
+        "speedup": 0.9454514090526148,
+        "ci_lo": 0.8329171986267806,
+        "ci_hi": 1.0493385263226152,
+        "gating": false,
+        "pass": false
+       },
+       "xad": {
+        "valid": true,
+        "mode": "mono",
+        "ms": 0.216058,
+        "speedup": 1.5750192166671075,
+        "ci_lo": 1.3810755937166348,
+        "ci_hi": 1.7489413771031332,
+        "gating": true,
+        "pass": true
+       },
+       "xad_fast": {
+        "valid": true,
+        "mode": "rewind",
+        "ms": 0.208866,
+        "speedup": 1.5990439688237137,
+        "ci_lo": 1.3447787725817926,
+        "ci_hi": 1.8914954271383824,
+        "gating": true,
+        "pass": true
+       }
+      },
+      "families_valid": [
+       "Adept",
+       "CoDiPack",
+       "CppAD",
+       "Stan Math",
+       "XAD"
+      ]
+     }
+    },
+    "rounds": 9,
+    "reps": 5,
+    "families_compiled": [
+     "Adept",
+     "CoDiPack",
+     "CppAD",
+     "Stan Math",
+     "XAD"
+    ],
+    "families_missing": {}
+   },
+   "seconds": 174.87
+  }
+ },
+ "all_pass": false,
+ "seconds_total": 174.96,
+ "seconds_measurement": 174.87
+}

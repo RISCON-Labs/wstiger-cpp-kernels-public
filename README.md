@@ -103,10 +103,10 @@ While `core21_columnar/` keeps the SHA-256-stamped baseline referenced by `docs/
 
 ## Core 22 AAD Rev 3 Comparison and Rev 4
 
-`core22_aad/` keeps the revision that the timings in this README were measured on. Two newer revisions of `qc/aad.hpp` have the same interface.
+`core22_aad/` keeps the revision that the timings in this README were measured on. Two newer revisions of `qc/aad.hpp` are used the same way.
 
 - **[Rev 3](docs/core22_rev3_sota/README.md)** was timed against CoDiPack, XAD, CppAD, Adept 2, and Stan Math in a sealed run on problems chosen afterwards. On an Apple M2 Max it was faster in all 72 comparisons, by 1.08x to 9.23x. The first attempt, with Rev 2, had failed in 4 of 72. On an x86-64 server with GCC, Rev 3 missed the criterion in 31 of 126 comparisons.
-- **[Rev 4](core22_rev4/README.md)** returns the same gradient bits and removes that weakness: 126 of 126 on the same type of server and the same problems. Version 4.1 widens the margin on Asian options. It has not been graded in a sealed run.
+- **[Rev 4](core22_rev4/README.md)** returns the same gradient bits and removes that weakness: 126 of 126 on the same type of server and the same problems. Since version 4.2 the same holds on an Intel Xeon 8488C. It has not been graded in a sealed run.
 
 ## Core 24 QP v6.12 Scorecard and Independent KKT Verifier
 

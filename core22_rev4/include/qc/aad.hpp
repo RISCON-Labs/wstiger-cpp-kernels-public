@@ -85,6 +85,20 @@
 //   * The out-of-line steps that run once per path (record_slow, make_room, materialize_adj) are no
 //     longer marked cold, because GCC optimizes cold functions for size.
 //   * New adjoints are zeroed with memset, and the reverse sweep uses zero-extended node indices.
+//
+// Patch 2 of revision 4 (QC_AAD_LAYOUT_PATCH == 2) shrinks the handle and shortens the statement
+// that mixes active and passive operands. The accepted and rejected handles and every recorded and
+// propagated bit are unchanged.
+//   * AD holds the value, the identity and the node index: 24 bytes instead of 40. The owner address
+//     and the tape uid are gone, and with them owner_addr() and tape_uid(). They were redundant: an
+//     identity is unique in the process and never reissued, so "this identity is live on the active
+//     tape" already proves owner, tape instance, clear epoch and liveness (see revision 2).
+//     naive::Var, whose fields are public, still stores and checks all of them.
+//   * AD is copied field by field, for the reason given above for Leaf, Bin and Un. An AD is
+//     therefore no longer trivially copyable.
+//   * record_slow() skips the storage and index-limit step when the recorder's room test already
+//     holds for the statement (that step would change nothing), and tests the two cached identity
+//     runs in place. A statement with a passive operand takes this path every time.
 #pragma once
 #include <algorithm>
 #include <atomic>
@@ -99,7 +113,7 @@
 #include <vector>
 
 #define QC_AAD_LAYOUT_REVISION 4
-#define QC_AAD_LAYOUT_PATCH 1
+#define QC_AAD_LAYOUT_PATCH 2
 
 // The statement recorder is forced inline so that the expression object never leaves registers
 // and the thread-local active-tape lookup is hoisted out of user loops; every rejection, growth
@@ -853,10 +867,18 @@ struct Const : Expr<Const> {
 class AD : public Expr<AD> {
  public:
   static constexpr int kLeaves = 1;
-  QC_AAD_INLINE AD() : v_(0.0), id_(0), n_(int64_t(Tape::kPassive)), owner_addr_(0), tape_uid_(0) {}
-  QC_AAD_INLINE AD(double x) : v_(x), id_(0), n_(int64_t(Tape::kPassive)), owner_addr_(0), tape_uid_(0) {}  // NOLINT: passive constant
-  AD(const AD&) = default;
-  AD& operator=(const AD&) = default;
+  QC_AAD_INLINE AD() : v_(0.0), id_(0), n_(int64_t(Tape::kPassive)) {}
+  QC_AAD_INLINE AD(double x) : v_(x), id_(0), n_(int64_t(Tape::kPassive)) {}  // NOLINT: passive constant
+  QC_AAD_INLINE AD(const AD& o) : v_(o.v_), id_(o.id_), n_(o.n_) {}
+  QC_AAD_INLINE AD& operator=(const AD& o) {
+    const double v = o.v_;
+    const uint64_t id = o.id_;
+    const int64_t n = o.n_;
+    v_ = v;
+    id_ = id;
+    n_ = n;
+    return *this;
+  }
 
   template <class E>
   QC_AAD_INLINE AD(const Expr<E>& e) { assign(e.self()); }  // NOLINT
@@ -869,29 +891,25 @@ class AD : public Expr<AD> {
     if (!t) throw std::logic_error("aad: make_input() requires an active Tape");
     const Tape::Node node = t->new_input();
     n_ = int64_t(node);
-    owner_addr_ = reinterpret_cast<std::uintptr_t>(t);
-    tape_uid_ = t->uid();
     id_ = t->tip_id(node);
   }
 
   QC_AAD_INLINE double value() const { return v_; }
   Tape::Node node() const { return Tape::Node(n_); }
-  std::uintptr_t owner_addr() const { return owner_addr_; }
-  uint64_t tape_uid() const { return tape_uid_; }
   uint64_t id() const { return id_; }
   // True when this handle is attached to a tape node (regardless of whether that tape is still live).
-  bool active() const { return n_ != int64_t(Tape::kPassive) || tape_uid_ != 0; }
+  bool active() const { return id_ != 0; }
   void require_live_if_active() const {
     if (!active()) return;
     Tape* t = Tape::active();
     if (!t)
       throw std::logic_error("aad: active AD operand used with no active Tape (ended UseTape scope or destroyed Tape)");
-    if (!t->handle_ok(owner_addr_, tape_uid_, Tape::Node(n_), id_))
+    if (!t->is_live(Tape::Node(n_), id_))
       throw std::logic_error("aad: active AD variable used on a foreign, destroyed, rewound, or cleared Tape");
   }
   double& adjoint() const {
     Tape* t = Tape::active();
-    if (n_ == int64_t(Tape::kPassive) || !t || !t->handle_ok(owner_addr_, tape_uid_, Tape::Node(n_), id_))
+    if (n_ == int64_t(Tape::kPassive) || !t || !t->is_live(Tape::Node(n_), id_))
       throw std::logic_error("aad: adjoint() called on passive, foreign-tape, destroyed, or invalidated AD handle");
     t->ensure_adj();
     return t->adj_p_[size_t(n_)];
@@ -919,7 +937,7 @@ class AD : public Expr<AD> {
   }
 
   // ---- identity check of one leaf -------------------------------------------------------------
-  // A handle's 64-bit id is process-wide unique and never reissued, and the id/node/owner fields
+  // A handle's 64-bit id is process-wide unique and never reissued, and the id and node fields
   // of an AD are private and always set together, so "this id is currently live on the active
   // tape" is exactly "this handle was issued by the active tape object, in its current clear
   // epoch, for a node that has not been rewound away" - the same set of handles revision 1
@@ -942,12 +960,10 @@ class AD : public Expr<AD> {
   // Hand this leaf to the slow recorder (which resolves its identity exactly).
   QC_AAD_INLINE void collect(double w, Tape::LeafRec* buf, size_t off) const { buf[off] = Tape::LeafRec{id_, w, Tape::Node(n_)}; }
 
-  QC_AAD_INLINE void set_passive(double v) { v_ = v; n_ = int64_t(Tape::kPassive); owner_addr_ = 0; tape_uid_ = 0; id_ = 0; }
-  QC_AAD_INLINE void set_node(double v, Tape* t, Tape::Node node, uint64_t id) {
+  QC_AAD_INLINE void set_passive(double v) { v_ = v; n_ = int64_t(Tape::kPassive); id_ = 0; }
+  QC_AAD_INLINE void set_node(double v, Tape::Node node, uint64_t id) {
     v_ = v;
     n_ = int64_t(node);
-    owner_addr_ = reinterpret_cast<std::uintptr_t>(t);
-    tape_uid_ = t->uid_;
     id_ = id;
   }
 
@@ -984,7 +1000,7 @@ class AD : public Expr<AD> {
           for (size_t j = 0; j < kStage; ++j) pp[j] = pa[j];
           t->end_p_[k] = uint32_t(open + kStage);
           t->cnt_ = nc;
-          set_node(v, t, Tape::Node(k), tb + tl);
+          set_node(v, Tape::Node(k), tb + tl);
           return;
         }
       }
@@ -994,7 +1010,7 @@ class AD : public Expr<AD> {
       if (r.n == Tape::kPassive) {
         set_passive(v);
       } else {
-        set_node(v, t, r.n, r.id);
+        set_node(v, r.n, r.id);
       }
     }
   }
@@ -1020,13 +1036,20 @@ class AD : public Expr<AD> {
     size_t n_act = 0;
     for (size_t i = 0; i < k; ++i) {
       if (leaves[i].n == Tape::kPassive) continue;
-      if (!t->id_live_slow(leaves[i].id)) throw_stale();
+      const uint64_t id = leaves[i].id;
+      if (id - t->old_base_ >= t->old_len_ && id - t->top_base_ >= uint64_t(t->nn() - t->top_start_) &&
+          !t->id_live_slow(id))
+        throw_stale();
       ++n_act;
     }
     if (n_act == 0) return {0, Tape::kPassive};
     // (2) Exact index-limit check for n_act dependencies (std::overflow_error before any
     //     mutation), storage for the leaf bound, and an identity for the node.
-    t->make_room(n_act, k);
+    //     The recorder's room test (see sync_rooms()) covers all of that when it holds for k
+    //     dependencies, and then make_room() would change nothing. The room key stays valid: the
+    //     node consumes one unit of node budget and at least one entry.
+    const bool secured = k <= Tape::kFastLeafCap && t->cnt_ + ((uint64_t(k) << 32) | 1u) <= t->room_key_;
+    if (!secured) t->make_room(n_act, k);
     // (3) Stage the chain-rule partials above the committed prefix, then commit the node.
     size_t w = t->ne();
     for (size_t i = 0; i < k; ++i) {
@@ -1036,22 +1059,18 @@ class AD : public Expr<AD> {
       ++w;
     }
     const Tape::Node node = t->commit_node(w);
-    t->sync_rooms();
+    if (!secured) t->sync_rooms();
     return {t->tip_id(node), node};
   }
 
-  // The three fields the recorder reads for a leaf (value, identity, node index) come first, so
-  // a leaf read from an array touches one 20-byte prefix of the handle.
+  // The whole handle is what the recorder reads for a leaf and writes for a result.
   double v_;
   uint64_t id_;
   int64_t n_;  // node index (Tape::Node range); 64-bit so that id_ and n_ load and store as one pair
-  std::uintptr_t owner_addr_;
-  uint64_t tape_uid_;
 };
 
 // A captured AD operand. An expression keeps its operands by value, so an expression object stays
-// valid when a variable it was built from is reassigned. Only the three fields the recorder reads
-// are captured. The copy constructors of Leaf, Bin and Un copy one scalar at a time: a defaulted
+// valid when a variable it was built from is reassigned. The copy constructors of Leaf, Bin and Un copy one scalar at a time: a defaulted
 // copy is a block copy, which GCC on x86-64 leaves in the recorder (a string move per nested
 // expression, and 16-byte loads that wait for the 8-byte stores before them).
 struct Leaf {
@@ -1363,8 +1382,7 @@ inline bool is_live_on_active(double) { return true; }
 inline bool is_live_on_active(const AD& a) {
   if (!a.active()) return true;
   const Tape* t = Tape::active();
-  return t != nullptr && a.owner_addr() == reinterpret_cast<std::uintptr_t>(t) &&
-         a.tape_uid() == t->uid() && t->is_live(a.node(), a.id());
+  return t != nullptr && t->is_live(a.node(), a.id());
 }
 inline bool is_live_on_active(const naive::Var& a) {
   if (!a.active()) return true;

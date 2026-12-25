@@ -883,8 +883,10 @@ static void nc03_part1_tape_and_basic_mc() {
     qc::aad::AD old_ad;
     qc::aad::naive::Var old_nv;
     qc::aad::Tape::Mark old_mark, old_empty;
+    const void* old_addr = nullptr;
     {
       auto* t_old = new (raw_buf) qc::aad::Tape();
+      old_addr = t_old;
       {
         qc::aad::UseTape u(*t_old);
         old_empty = t_old->mark();
@@ -897,7 +899,7 @@ static void nc03_part1_tape_and_basic_mc() {
     auto* t_new = new (raw_buf) qc::aad::Tape();
     struct PlacementDtor { qc::aad::Tape* p; ~PlacementDtor() { p->~Tape(); } } guard{t_new};
     qc::aad::UseTape u(*t_new);
-    REQUIRE(old_ad.owner_addr() == reinterpret_cast<std::uintptr_t>(t_new) &&
+    REQUIRE(old_addr == t_new && old_ad.active() &&
             old_nv.owner_addr == reinterpret_cast<std::uintptr_t>(t_new),
             "NC-03 expected exact address reuse");
 
