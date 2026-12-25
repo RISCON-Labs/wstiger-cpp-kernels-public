@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+name: core22_rev4 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: rev4 ${{ matrix.os }} ${{ matrix.cxx }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, cc: gcc, cxx: g++ }
+          - { os: ubuntu-24.04, cc: clang, cxx: clang++ }
+          - { os: macos-15, cc: clang, cxx: clang++ }
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      WS_CXX: ${{ matrix.cxx }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Release build and tests
+        run: cmake -S core22_rev4 -B build && cmake --build build --parallel 4 && ctest --test-dir build --output-on-failure
+      - name: Set Linux ASLR entropy that ASan can map
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: ASan and UBSan build and tests
+        run: cmake -S core22_rev4 -B build-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCORE22_REV4_SANITIZE=ON && cmake --build build-san --parallel 4 && ctest --test-dir build-san --output-on-failure
+      - name: Rev 3 and Rev 4 return the same bits on the benchmark problems
+        run: |
+          python3 -I core22_rev4/bench/make_tree.py "$RUNNER_TEMP/tree"
+          bash "$RUNNER_TEMP/tree/scripts/build_bench.sh" wstiger_v3 wstiger_v4 ref
+          python3 -I core22_rev4/bench/same_bits.py "$RUNNER_TEMP/tree" "$RUNNER_TEMP/tree/bench_sota/suites/dev.json" \
+            "$RUNNER_TEMP/tree/bench_sota/suites/dev_ext.json" core22_rev4/bench/results/rehearsal_20261225.json
+      - name: Gradient accuracy of Rev 4
+        run: cd "$RUNNER_TEMP/tree" && python3 -I scripts/verify_gates.py --gates 1
+      - name: README tables match the archived results
+        run: python3 -I core22_rev4/bench/summarize.py --check
+      - name: Rev 3 package check
+        run: bash docs/core22_rev3_sota/verify_local.sh
+
+  thread-sanitizer:
+    name: rev4 ubuntu-24.04 thread sanitizer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CC: clang
+      CXX: clang++
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: TSan build and tests
+        run: |
+          sudo sysctl -w vm.mmap_rnd_bits=28
+          cmake -S core22_rev4 -B build-tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCORE22_REV4_TSAN=ON
+          cmake --build build-tsan --parallel 4
+          TSAN_OPTIONS=halt_on_error=1 ctest --test-dir build-tsan --output-on-failure

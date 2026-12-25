@@ -101,6 +101,13 @@ While `core21_columnar/` keeps the SHA-256-stamped baseline referenced by `docs/
 
 [`core21_rev4/`](core21_rev4/README.md) stores the 32 lane starts of a Delta vector in 48 bytes instead of 128. The compression ratio over widths 1 to 20 rises from 3.31 to 3.61, and decoding is 3 to 4% slower at the median width on an AMD EPYC 7R13. It has not been graded in a sealed run.
 
+## Core 22 AAD Rev 3 Comparison and Rev 4
+
+`core22_aad/` keeps the revision that the timings in this README were measured on. Two newer revisions of `qc/aad.hpp` have the same interface.
+
+- **[Rev 3](docs/core22_rev3_sota/README.md)** was timed against CoDiPack, XAD, CppAD, Adept 2, and Stan Math in a sealed run on problems chosen afterwards. On an Apple M2 Max it was faster in all 72 comparisons, by 1.08x to 9.23x. The first attempt, with Rev 2, had failed in 4 of 72. On an x86-64 server with GCC, Rev 3 missed the criterion in 31 of 126 comparisons.
+- **[Rev 4](core22_rev4/README.md)** returns the same gradient bits and removes that weakness: 126 of 126 on the same server and problems. It has not been graded in a sealed run.
+
 ## Core 24 QP v6.12 Scorecard and Independent KKT Verifier
 
 [`core24_qp/`](core24_qp/README.md) contains the solver source, version 6.15.1. The benchmark below was run on version 6.12, which is not published because some of its routines were too close to LGPL-licensed code (see [Provenance](#provenance)). [`docs/core24_v612_sota/`](docs/core24_v612_sota/README.md) holds the grading package, and GitHub Release `core24-v612-audit-v1` attaches the sealed 18 raw JSONL solver logs and `set1_597145426_problems.tar.gz` (68.9 MB) for offline re-grading and C11 KKT auditing:
