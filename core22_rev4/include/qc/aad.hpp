@@ -75,12 +75,23 @@
 //     block copies: `rep movs` for deep expressions, and 16-byte loads that straddle the 8-byte
 //     stores that built the node and therefore wait for them. Field-by-field copies are optimized
 //     away. Clang already removed the block copies.
+//
+// Patch 1 of revision 4 (QC_AAD_LAYOUT_PATCH == 1) executes fewer instructions per statement. The
+// layout, the accepted and rejected handles, and every recorded and propagated bit are unchanged.
+//   * While the tape has two identity runs (after mark()), the two range tests of a leaf are taken
+//     as branches, and a leaf of the newest run skips the second one. An operand of a given
+//     statement usually stays in the same run, so the branches predict. With one run the test is
+//     unchanged.
+//   * The out-of-line steps that run once per path (record_slow, make_room, materialize_adj) are no
+//     longer marked cold, because GCC optimizes cold functions for size.
+//   * New adjoints are zeroed with memset, and the reverse sweep uses zero-extended node indices.
 #pragma once
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 #include <numbers>
 #include <stdexcept>
@@ -88,6 +99,7 @@
 #include <vector>
 
 #define QC_AAD_LAYOUT_REVISION 4
+#define QC_AAD_LAYOUT_PATCH 1
 
 // The statement recorder is forced inline so that the expression object never leaves registers
 // and the thread-local active-tape lookup is hoisted out of user loops; every rejection, growth
@@ -95,9 +107,11 @@
 #if defined(__GNUC__) || defined(__clang__)
 #define QC_AAD_INLINE [[gnu::always_inline]] inline
 #define QC_AAD_COLD [[gnu::noinline, gnu::cold]]
+#define QC_AAD_OUTLINE [[gnu::noinline]]
 #else
 #define QC_AAD_INLINE inline
 #define QC_AAD_COLD
+#define QC_AAD_OUTLINE
 #endif
 
 namespace qc::aad {
@@ -352,7 +366,6 @@ class Tape {
     size_t e = end[k];
     while (k > last) {
       const size_t prev = k - 1;
-      const int32_t pv = int32_t(prev);
       const size_t b = end[prev];
       bool hit = false;
       double carry = 0.0;
@@ -360,10 +373,10 @@ class Tape {
       if (a != 0.0) {
         while (p > b) {
           --p;
-          const int32_t i = arg[p];
+          const size_t i = uint32_t(arg[p]);
           const double t = adj[i] + par[p] * a;
           adj[i] = t;
-          if (i == pv) {
+          if (i == prev) {
             carry = t;
             hit = true;
             break;
@@ -375,10 +388,10 @@ class Tape {
         // which is exactly the value last stored to adj[k - 1], so it is not read back.
         while (p > b) {
           --p;
-          const int32_t i = arg[p];
+          const size_t i = uint32_t(arg[p]);
           const double t = adj[i] + par[p] * a;
           adj[i] = t;
-          if (i == pv) carry = t;
+          if (i == prev) carry = t;
         }
         a = carry;
       } else {
@@ -393,7 +406,7 @@ class Tape {
       size_t p = e;
       while (p > b) {
         --p;
-        adj[arg[p]] += par[p] * a;
+        adj[uint32_t(arg[p])] += par[p] * a;
       }
     }
   }
@@ -658,13 +671,14 @@ class Tape {
     if (arg_.size() < n) arg_.resize(n);
     if (partial_.size() < n) partial_.resize(n);
   }
-  QC_AAD_COLD void materialize_adj() {
+  QC_AAD_OUTLINE void materialize_adj() {
     if (adj_.size() < nn()) {
       const size_t n = grown_size(adj_.size(), std::max(nn(), end_.size()), kMinNodeSlots);
       StorageSync sync{*this};
       adj_.resize(n);
     }
-    std::fill(adj_p_ + n_adj_, adj_p_ + nn(), 0.0);
+    static_assert(std::numeric_limits<double>::is_iec559, "all-zero bytes must be +0.0");
+    std::memset(adj_p_ + n_adj_, 0, (nn() - n_adj_) * sizeof(double));
     n_adj_ = nn();
   }
 
@@ -672,7 +686,7 @@ class Tape {
   // `n_act` dependencies (std::overflow_error before any mutation, as in revision 1), then makes
   // sure the backing store can stage `stage` dependency slots plus one node and that the node
   // has an identity. Nothing here changes the live prefix.
-  QC_AAD_COLD void make_room(size_t n_act, size_t stage) {
+  QC_AAD_OUTLINE void make_room(size_t n_act, size_t stage) {
     check_representable_append(nn(), 1, ne(), n_act, max_nodes_, max_entries_);
     StorageSync sync{*this};
     if (nn() >= end_.size()) grow_nodes(nn() + 1);
@@ -912,11 +926,11 @@ class AD : public Expr<AD> {
   // accepted through its owner-address + tape-uid + per-node-id comparison. A passive handle
   // has id 0, which is never live.
   //
-  // Fast form: two unsigned range tests against the newest segment and the cached older
-  // segment; no load from the tape and no branch. A handle that fails it is not rejected: the
+  // Fast form: an unsigned range test against the newest segment, then one against the cached
+  // older segment; no load from the tape. A handle that fails both is not rejected: the
   // statement takes the slow path, which resolves the id exactly.
   QC_AAD_INLINE bool live_fast(const Tape::Probe& pr) const {
-    return ((id_ - pr.top_base) < pr.top_len) | ((id_ - pr.old_base) < pr.old_len);
+    return (id_ - pr.top_base) < pr.top_len || (id_ - pr.old_base) < pr.old_len;
   }
   QC_AAD_INLINE bool live_top(uint64_t tb, uint64_t tl) const { return (id_ - tb) < tl; }
   // Stage this leaf's dependency at a compile-time slot offset (every leaf of the statement is
@@ -957,10 +971,10 @@ class AD : public Expr<AD> {
         const uint64_t tb = t->top_base_;
         const uint64_t tl = uint64_t(k - t->top_start_);
         const uint64_t ol = t->old_len_;
-        const bool live = ol == 0 ? e.live_top(tb, tl) : e.live_fast(Tape::Probe{tb, tl, t->old_base_, ol});
         constexpr uint64_t kInc = (uint64_t(kStage) << 32) | 1u;
         const uint64_t nc = c + kInc;
-        if (live & (kStage <= Tape::kFastLeafCap) & (nc <= t->room_key_)) [[likely]] {
+        if (kStage <= Tape::kFastLeafCap && nc <= t->room_key_ &&
+            (ol == 0 ? e.live_top(tb, tl) : e.live_fast(Tape::Probe{tb, tl, t->old_base_, ol}))) [[likely]] {
           int32_t na[kStage];
           double pa[kStage];
           e.push_at(1.0, na, pa, 0);
@@ -993,7 +1007,7 @@ class AD : public Expr<AD> {
     uint64_t id;
     Tape::Node n;
   };
-  QC_AAD_COLD static SlowResult record_slow(Tape* const t, const Tape::LeafRec* const leaves, const size_t k) {
+  QC_AAD_OUTLINE static SlowResult record_slow(Tape* const t, const Tape::LeafRec* const leaves, const size_t k) {
     if (!t) {
       // Fail closed: an expression with a tape-attached operand must never silently
       // degrade to a passive value (dropping its gradient) when no Tape is active.
@@ -1050,7 +1064,9 @@ struct Leaf {
   QC_AAD_INLINE double value() const { return v; }
   bool active() const { return n != int64_t(Tape::kPassive); }
   QC_AAD_INLINE bool live_fast(const Tape::Probe& pr) const {
-    return ((id - pr.top_base) < pr.top_len) | ((id - pr.old_base) < pr.old_len);
+    if ((id - pr.top_base) < pr.top_len) return true;
+    if ((id - pr.old_base) < pr.old_len) [[likely]] return true;
+    return false;
   }
   QC_AAD_INLINE bool live_top(uint64_t tb, uint64_t tl) const { return (id - tb) < tl; }
   QC_AAD_INLINE void push_at(double w, int32_t* arg, double* par, size_t off) const {
@@ -1078,10 +1094,13 @@ struct Bin : Expr<Bin<L, R, Op>> {
   template <class, class, class> friend struct Bin;
   template <class, class> friend struct Un;
   QC_AAD_INLINE bool live_fast(const Tape::Probe& pr) const {
-    bool ok = true;
-    if constexpr (L::kLeaves > 0) ok = ok & l.live_fast(pr);
-    if constexpr (R::kLeaves > 0) ok = ok & r.live_fast(pr);
-    return ok;
+    if constexpr (L::kLeaves > 0) {
+      if (!l.live_fast(pr)) [[unlikely]] return false;
+    }
+    if constexpr (R::kLeaves > 0) {
+      if (!r.live_fast(pr)) [[unlikely]] return false;
+    }
+    return true;
   }
   QC_AAD_INLINE bool live_top(uint64_t tb, uint64_t tl) const {
     bool ok = true;
@@ -1358,3 +1377,4 @@ inline bool is_live_on_active(const naive::Var& a) {
 
 #undef QC_AAD_INLINE
 #undef QC_AAD_COLD
+#undef QC_AAD_OUTLINE

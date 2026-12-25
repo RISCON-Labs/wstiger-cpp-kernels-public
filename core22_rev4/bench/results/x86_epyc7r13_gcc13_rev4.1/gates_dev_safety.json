@@ -1,0 +1,579 @@
+{
+ "suite": "dev",
+ "started_utc": "2026-12-25T04:12:14Z",
+ "host": {
+  "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu": "x86_64",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+ },
+ "gates": {
+  "1": {
+   "name": "Gradient accuracy",
+   "pass": true,
+   "details": [
+    "43/43 comparisons within tolerance (|g-r| <= 1e-11 or <= 1e-10*|r|); wstiger_v4 worst max_abs 2.42e-13, worst max_rel 0.00e+00 over 14 accuracy problems",
+    "timing-size directional complex-step (8 directions): 100/100 competitor and archived-engine (problem, configuration, mode) gradients within tolerance"
+   ],
+   "metrics": {
+    "comparisons": 43,
+    "passed": 43,
+    "worst_max_abs": 2.4158453015843406e-13,
+    "worst_max_rel": 0.0,
+    "timing_csdir": {
+     "T-W1|adept|checkpoint": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|adept|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|codipack_jidx|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|codipack_jidx|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|codipack_jlin|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|codipack_jlin|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|codipack_pidx|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|codipack_plin|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|codipack_plin|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|cppad|checkpoint": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|cppad|mono": {
+      "ok": true,
+      "worst": 2.5366647677148653e-06
+     },
+     "T-W1|cppad|replay": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|cppad|replay_opt": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|stanmath|mono": {
+      "ok": true,
+      "worst": 2.5366647677148653e-06
+     },
+     "T-W1|stanmath|rewind": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|wstiger_v1|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|wstiger_v1|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|wstiger_v2|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|wstiger_v2|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|wstiger_v3|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|wstiger_v3|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|wstiger_v4|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|wstiger_v4|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|xad|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|xad|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W1|xad_fast|mono": {
+      "ok": true,
+      "worst": 2.146408649604886e-06
+     },
+     "T-W1|xad_fast|rewind": {
+      "ok": true,
+      "worst": 1.9512805905498963e-06
+     },
+     "T-W2|adept|checkpoint": {
+      "ok": true,
+      "worst": 6.927833429847661e-06
+     },
+     "T-W2|adept|mono": {
+      "ok": true,
+      "worst": 3.44546103833483e-05
+     },
+     "T-W2|codipack_jidx|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|codipack_jidx|rewind": {
+      "ok": true,
+      "worst": 2.2724779937216978e-05
+     },
+     "T-W2|codipack_jlin|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|codipack_jlin|rewind": {
+      "ok": true,
+      "worst": 2.2724779937216978e-05
+     },
+     "T-W2|codipack_pidx|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|codipack_plin|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|codipack_plin|rewind": {
+      "ok": true,
+      "worst": 2.1967287272643077e-05
+     },
+     "T-W2|cppad|checkpoint": {
+      "ok": true,
+      "worst": 5.587234116218666e-06
+     },
+     "T-W2|cppad|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|cppad|replay": {
+      "ok": true,
+      "worst": 5.587234116218666e-06
+     },
+     "T-W2|cppad|replay_opt": {
+      "ok": true,
+      "worst": 2.8608965183630187e-06
+     },
+     "T-W2|stanmath|mono": {
+      "ok": true,
+      "worst": 2.979858195316611e-05
+     },
+     "T-W2|stanmath|rewind": {
+      "ok": true,
+      "worst": 2.2348936464874606e-05
+     },
+     "T-W2|wstiger_v1|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|wstiger_v1|rewind": {
+      "ok": true,
+      "worst": 2.1967287272643077e-05
+     },
+     "T-W2|wstiger_v2|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|wstiger_v2|rewind": {
+      "ok": true,
+      "worst": 2.2724779937216978e-05
+     },
+     "T-W2|wstiger_v3|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|wstiger_v3|rewind": {
+      "ok": true,
+      "worst": 2.2724779937216978e-05
+     },
+     "T-W2|wstiger_v4|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|wstiger_v4|rewind": {
+      "ok": true,
+      "worst": 2.2724779937216978e-05
+     },
+     "T-W2|xad|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|xad|rewind": {
+      "ok": true,
+      "worst": 2.2724779937216978e-05
+     },
+     "T-W2|xad_fast|mono": {
+      "ok": true,
+      "worst": 2.9798581953166116e-05
+     },
+     "T-W2|xad_fast|rewind": {
+      "ok": true,
+      "worst": 2.2724779937216978e-05
+     },
+     "T-W3|adept|checkpoint": {
+      "ok": true,
+      "worst": 2.742874713488281e-06
+     },
+     "T-W3|adept|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|codipack_jidx|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|codipack_jidx|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|codipack_jlin|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|codipack_jlin|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|codipack_pidx|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|codipack_plin|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|codipack_plin|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|cppad|checkpoint": {
+      "ok": true,
+      "worst": 2.742874713488281e-06
+     },
+     "T-W3|cppad|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|cppad|replay": {
+      "ok": true,
+      "worst": 2.742874713488281e-06
+     },
+     "T-W3|cppad|replay_opt": {
+      "ok": true,
+      "worst": 2.742874713488281e-06
+     },
+     "T-W3|stanmath|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|stanmath|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|wstiger_v1|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|wstiger_v1|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|wstiger_v2|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|wstiger_v2|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|wstiger_v3|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|wstiger_v3|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|wstiger_v4|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|wstiger_v4|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|xad|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|xad|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W3|xad_fast|mono": {
+      "ok": true,
+      "worst": 8.293930681262183e-06
+     },
+     "T-W3|xad_fast|rewind": {
+      "ok": true,
+      "worst": 7.515524459892976e-06
+     },
+     "T-W4|adept|checkpoint": {
+      "ok": true,
+      "worst": 5.544610272654809e-07
+     },
+     "T-W4|adept|mono": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|codipack_jidx|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|codipack_jidx|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|codipack_jlin|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|codipack_jlin|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|codipack_pidx|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|codipack_plin|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|codipack_plin|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|cppad|checkpoint": {
+      "ok": true,
+      "worst": 4.329595192610118e-07
+     },
+     "T-W4|cppad|mono": {
+      "ok": true,
+      "worst": 5.772793590146824e-07
+     },
+     "T-W4|cppad|replay": {
+      "ok": true,
+      "worst": 4.329595192610118e-07
+     },
+     "T-W4|cppad|replay_opt": {
+      "ok": true,
+      "worst": 4.329595192610118e-07
+     },
+     "T-W4|stanmath|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|stanmath|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|wstiger_v1|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|wstiger_v1|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|wstiger_v2|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|wstiger_v2|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|wstiger_v3|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|wstiger_v3|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|wstiger_v4|mono": {
+      "ok": true,
+      "worst": 5.051194391378471e-07
+     },
+     "T-W4|wstiger_v4|rewind": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|xad|mono": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|xad|rewind": {
+      "ok": true,
+      "worst": 5.544610272654809e-07
+     },
+     "T-W4|xad_fast|mono": {
+      "ok": true,
+      "worst": 4.851533988572958e-07
+     },
+     "T-W4|xad_fast|rewind": {
+      "ok": true,
+      "worst": 5.544610272654809e-07
+     }
+    },
+    "excluded_from_gate5": {}
+   },
+   "seconds": 3.36
+  },
+  "2": {
+   "name": "Handle safety & negative controls",
+   "pass": true,
+   "details": [
+    "ok   test_aad (stale / foreign / no-tape / tamper / limits / non-finite / identity model): rc=0 (want 0)",
+    "ok   test_negative_controls (existing suite, unmodified source): rc=0 (want 0)",
+    "ok   bench_aad multi-thread smoke (1 vs N threads consistency): rc=0 (want 0)",
+    "ok   test_aad rejects an unknown argument: rc=2 (want 2)",
+    "ok   bench rejects an unknown key: rc=2 (want 2)",
+    "ok   bench rejects a duplicate key: rc=2 (want 2)",
+    "ok   bench rejects a malformed integer: rc=2 (want 2)",
+    "ok   bench rejects an out-of-range workload: rc=2 (want 2)",
+    "ok   bench rejects an unknown mode: rc=2 (want 2)",
+    "ok   bench rejects a bare word: rc=2 (want 2)",
+    "ok   ws_ref rejects an unknown mode: rc=2 (want 2)",
+    "ok   comparator rejects a 1e-8 relative perturbation",
+    "ok   comparator rejects the gradient of a different seed",
+    "ok   comparator accepts an identical gradient"
+   ],
+   "metrics": {
+    "checks": 14
+   },
+   "seconds": 5.06
+  },
+  "3": {
+   "name": "0-ULP determinism + FMA divergence control",
+   "pass": true,
+   "details": [
+    "36 (problem, mode) gradients bit-identical between -O0 and -O3 under -ffp-contract=off and across two runs: yes; test_aad --digest O0 == O3: True",
+    "FMA divergence control (-ffp-contract=fast): 36/36 gradients change bits, max |dg| / max|g| = 2.75e-15 (need >= 1 changed and <= 1e-9): ok"
+   ],
+   "metrics": {
+    "compared": 36,
+    "fma_changed": 36,
+    "fma_max_rel": 2.7461505779908448e-15
+   },
+   "seconds": 0.79
+  },
+  "4": {
+   "name": "Peak tape memory bound",
+   "pass": true,
+   "details": [
+    "T-W1: rewind peak 54536 B (1768 nodes, 2774 deps), mono 10923736 B, x1.000 vs 2 samples, x1.108 of CoDiPack jlin payload",
+    "T-W2: rewind peak 85676 B (2168 nodes, 4969 deps), mono 20448760 B, x1.000 vs 2 samples, x1.083 of CoDiPack jlin payload",
+    "T-W3: rewind peak 1781612 B (38737 nodes, 109728 deps), mono 7121716 B, x1.000 vs 2 samples, x1.070 of CoDiPack jlin payload",
+    "T-W4: rewind peak 175412 B (4247 nodes, 10368 deps), mono 2816512 B, x1.000 vs 2 samples, x1.079 of CoDiPack jlin payload"
+   ],
+   "metrics": {
+    "rows": [
+     {
+      "id": "T-W1",
+      "rewind_bytes": 54536,
+      "mono_bytes": 10923736,
+      "rewind_nodes": 1768,
+      "rewind_entries": 2774,
+      "growth_vs_2_samples": 1.0,
+      "ratio_vs_codipack_jlin": 1.1084552845528455
+     },
+     {
+      "id": "T-W2",
+      "rewind_bytes": 85676,
+      "mono_bytes": 20448760,
+      "rewind_nodes": 2168,
+      "rewind_entries": 4969,
+      "growth_vs_2_samples": 1.0,
+      "ratio_vs_codipack_jlin": 1.0825878190548395
+     },
+     {
+      "id": "T-W3",
+      "rewind_bytes": 1781612,
+      "mono_bytes": 7121716,
+      "rewind_nodes": 38737,
+      "rewind_entries": 109728,
+      "growth_vs_2_samples": 1.0,
+      "ratio_vs_codipack_jlin": 1.0698001463939824
+     },
+     {
+      "id": "T-W4",
+      "rewind_bytes": 175412,
+      "mono_bytes": 2816512,
+      "rewind_nodes": 4247,
+      "rewind_entries": 10368,
+      "growth_vs_2_samples": 1.0,
+      "ratio_vs_codipack_jlin": 1.0785358985237243
+     }
+    ]
+   },
+   "seconds": 0.18
+  },
+  "6": {
+   "name": "Clean build + SHA-256 integrity",
+   "pass": true,
+   "details": [
+    "build bench -O3 contract=off: rc=0 build_bench: flags='g++ -std=c++20 -O3 -ffp-contract=off -DNDEBUG' out=build/bench status=OK",
+    "build bench -O0 contract=off (ours): rc=0 build_bench: flags='g++ -std=c++20 -O0 -ffp-contract=off -DNDEBUG' out=build/bench_O0 status=OK",
+    "build bench -O3 contract=fast (ours): rc=0 build_bench: flags='g++ -std=c++20 -O3 -ffp-contract=fast -mfma -DNDEBUG' out=build/bench_fma status=OK",
+    "build tests (-Wall -Wextra -Werror): rc=0 build_tests: out=build/tests status=OK",
+    "executables: adept, codipack_jidx, codipack_jlin, codipack_pidx, codipack_plin, cppad, stanmath, wstiger_v1, wstiger_v2, wstiger_v3, wstiger_v4, xad, xad_fast",
+    "external competitor libraries compiled: 5 (Adept, CoDiPack, CppAD, Stan Math, XAD)",
+    "frozen_core22_v3_sha256.txt: not present (development run, --allow-unfrozen)"
+   ],
+   "metrics": {
+    "families": [
+     "Adept",
+     "CoDiPack",
+     "CppAD",
+     "Stan Math",
+     "XAD"
+    ],
+    "manifest_ok": 0,
+    "manifest_bad": 0
+   },
+   "seconds": 151.93
+  }
+ },
+ "all_pass": false,
+ "seconds_total": 161.41,
+ "seconds_measurement": 9.39
+}

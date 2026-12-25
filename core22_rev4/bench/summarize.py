@@ -9,13 +9,15 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-X86 = os.path.join(HERE, "results", "x86_epyc7r13_gcc13")
+X86 = os.path.join(HERE, "results", "x86_epyc7r13_gcc13_rev4.1")
+FIRST = os.path.join(HERE, "results", "x86_epyc7r13_gcc13")  # the first version of Rev 4, same server and problems
+INTEL = os.path.join(HERE, "results", "x86_xeon8488c_gcc13_rev4.1")
 COLS = ["xad_fast", "codipack_jlin", "xad", "adept", "codipack_jidx", "codipack_plin", "stanmath", "codipack_pidx", "cppad"]
 WORK = {"W1": "Asian options", "W2": "Correlated baskets", "W3": "ODE systems", "W4": "Dense objectives"}
 
 
-def table(name):
-    with open(os.path.join(X86, name), encoding="utf-8") as f:
+def table(name, folder=X86):
+    with open(os.path.join(folder, name), encoding="utf-8") as f:
         return json.load(f)["gates"]["5"]["metrics"]["table"]
 
 
@@ -24,10 +26,10 @@ def pairs(t):
 
 
 def blocks():
-    t = table("gates_dev_ext.json")
-    out = ["| Problem | Rev 4, ms | Rev 3 | " + " | ".join(f"`{c}`" for c in COLS) + " |", "|---|---:|" + "---:|" * (len(COLS) + 1)]
+    t, first = table("gates_dev_ext.json"), table("gates_dev_ext.json", FIRST)
+    out = ["| Problem | Rev 4.1, ms | Rev 4.0 | Rev 3 | " + " | ".join(f"`{c}`" for c in COLS) + " |", "|---|---:|" + "---:|" * (len(COLS) + 2)]
     for p, r in t.items():
-        cells = [f"{r['competitors']['wstiger_v3']['speedup']:.2f}"]
+        cells = [f"{first[p]['ours_ms'] / r['ours_ms']:.2f}", f"{r['competitors']['wstiger_v3']['speedup']:.2f}"]
         for c in COLS:
             v = r["competitors"][c]
             s = f"{v['speedup']:.2f} [{v['ci_lo']:.2f}]"
@@ -36,7 +38,7 @@ def blocks():
     b = ["\n".join(out)]
     q = pairs(t)
     b.append(f"{sum(x[1] > 1 for x in q)} of {len(q)} pairs meet the criterion. The closest is {min(q)[0]:.2f} [{min(q)[1]:.2f}], `{min(q)[2]}` against `{min(q)[3]}`.")
-    r = table("gates_rehearsal_20261225.json")
+    r = table("gates_rehearsal_2026122502.json")
     sets = {}
     for s, lo, p, c in pairs(r):
         sets.setdefault(p.split("-")[0], []).append((lo > 1, s, lo, p, c))
@@ -47,6 +49,9 @@ def blocks():
         rows.append(f"| {k[1:]} | {sum(x[0] for x in v)} of {len(v)} | `{m[3].split('-', 1)[1]}` against `{m[4]}` {m[1]:.2f} [{m[2]:.2f}] |")
     b.append("\n".join(rows))
     b.append(f"{sum(all(x[0] for x in v) for v in sets.values())} of {len(sets)} sets passed, with {sum(x[0] for x in n)} of {len(n)} pairs.")
+    q = pairs(table("gates_dev_ext.json", INTEL))
+    miss = [f"`{p}` against `{c}` {s:.2f} [{lo:.2f}]" for s, lo, p, c in sorted(q) if lo <= 1]
+    b.append(f"{len(q) - len(miss)} of {len(q)} pairs meet the criterion there. The others are {', '.join(miss[:-1])}, and {miss[-1]}.")
     return b
 
 

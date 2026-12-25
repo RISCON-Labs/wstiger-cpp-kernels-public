@@ -837,7 +837,7 @@ static void test_revision3_hot_path() {
 }
 
 // Layout revision 4: expressions capture each AD operand as a Leaf and copy field by field.
-static_assert(QC_AAD_LAYOUT_REVISION == 4, "these tests describe layout revision 4");
+static_assert(QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 1, "these tests describe layout revision 4, patch 1");
 static void test_revision4_expression_capture() {
   {  // an expression object keeps the operands it was built from, also after they are reassigned
     aad::Tape t;
@@ -898,6 +898,116 @@ static void test_revision4_expression_capture() {
   }
 }
 
+// Patch 1: the identity test of a leaf is a branch per identity run, and new adjoints are zeroed
+// with memset. Every leaf position of a three-leaf statement sees a handle of the newest run, of
+// the cached older run, of a run before that, and a handle that was rewound away.
+static void test_patch1_identity_runs_and_zeroing() {
+  aad::Tape t;
+  aad::UseTape u(t);
+  AD a = 2.0;
+  a.make_input();  // oldest run
+  (void)t.mark();
+  AD b = 3.0;
+  b.make_input();  // cached older run
+  const auto m = t.mark();
+  AD gone = 5.0;
+  gone.make_input();  // newest run, rewound below
+  const AD gone2 = gone * b;
+  t.rewind(m);
+  AD c = 7.0;
+  c.make_input();  // newest run; its identity lies above those of `gone` and `gone2`
+  CHECK(c.node() == gone.node() && c.id() > gone2.id(), "the rewound identities must lie between the runs");
+  const AD* const h[5] = {&a, &b, &c, &gone, &gone2};
+  size_t accepted = 0, rejected = 0;
+  for (int i = 0; i < 5; ++i)
+    for (int j = 0; j < 5; ++j)
+      for (int k = 0; k < 5; ++k) {
+        const size_t nodes = t.nodes(), entries = t.entries();
+        const AD &x = *h[i], &y = *h[j], &z = *h[k];
+        if (i > 2 || j > 2 || k > 2) {
+          CHECK(throws_logic([&] { AD w = x * y + z; (void)w; }), "rewound handle accepted at (%d %d %d)", i, j, k);
+          CHECK(t.nodes() == nodes && t.entries() == entries, "a rejected statement changed the tape");
+          ++rejected;
+          continue;
+        }
+        const AD w = x * y + z;
+        CHECK(t.nodes() == nodes + 1 && t.entries() == entries + 3, "live statement (%d %d %d) recorded wrongly", i, j, k);
+        t.zero_adjoints();
+        t.adjoint(w.node()) = 1.0;
+        t.propagate_all();
+        double want[3] = {0.0, 0.0, 0.0};
+        want[k] += 1.0;
+        want[j] += x.value();
+        want[i] += y.value();
+        CHECK(a.adjoint() == want[0] && b.adjoint() == want[1] && c.adjoint() == want[2], "gradient of (%d %d %d)", i, j, k);
+        ++accepted;
+      }
+  CHECK(accepted == 27 && rejected == 98, "covered %zu accepted and %zu rejected statements", accepted, rejected);
+  for (int n : {1, 2, 7, 8, 9, 64, 201}) {  // reused slots start from +0.0, also after nonzero sweeps
+    const auto base = t.mark();
+    for (int pass = 0; pass < 2; ++pass) {
+      AD s = c * 1.5;
+      for (int i = 1; i < n; ++i) s = s * -1.25 + b;
+      for (aad::Tape::Node k = c.node() + 1; k <= s.node(); ++k)
+        if (size_t(k) >= t.nodes() - size_t(n)) {
+          const double v = t.adjoint(k);
+          CHECK(v == 0.0 && !std::signbit(v), "reused adjoint slot %d is %g", int(k), v);
+        }
+      s.adjoint() = 1.0;
+      t.propagate_to(base);
+      t.rewind(base);
+    }
+  }
+}
+
+// Patch 1: operands from several identity runs. Some runs continue the numbering of the run before
+// them, others start after identities that were rewound away, and only one older run is cached.
+static void test_patch1_operands_of_many_runs() {
+  aad::Tape t;
+  aad::UseTape u(t);
+  std::vector<AD> h;
+  const auto add = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      AD x = double(h.size()) + 2.0;
+      x.make_input();
+      h.push_back(x);
+    }
+  };
+  const auto gap = [&](int n) {  // uses up n identities and gives the nodes back
+    const auto m = t.mark();
+    for (int i = 0; i < n; ++i) (void)AD(h[0] * 2.0);
+    t.rewind(m);
+  };
+  add(2);
+  (void)t.mark();
+  add(3);  // continues the first run
+  gap(5);
+  add(2);
+  (void)t.mark();
+  add(1);  // continues the third run
+  gap(1);
+  add(2);
+  gap(4);
+  add(1);  // newest run
+  const size_t n = h.size();
+  for (size_t i = 0; i < n; ++i) CHECK(size_t(h[i].node()) == i, "input %zu is node %d", i, int(h[i].node()));
+  size_t covered = 0;
+  for (size_t i = 0; i < n; ++i)
+    for (size_t j = 0; j < n; ++j)
+      for (size_t k = 0; k < n; ++k) {
+        const AD w = h[i] * h[j] + h[k];
+        t.zero_adjoints();
+        t.adjoint(w.node()) = 1.0;
+        t.propagate_all();
+        for (size_t q = 0; q < n; ++q) {
+          const double want = (q == k ? 1.0 : 0.0) + (q == j ? h[i].value() : 0.0) + (q == i ? h[j].value() : 0.0);
+          CHECK(h[q].adjoint() == want, "statement (%zu %zu %zu): adjoint of input %zu is %g, not %g", i, j, k, q, h[q].adjoint(), want);
+        }
+        ++covered;
+      }
+  CHECK(n == 11 && covered == 1331, "covered %zu statements on %zu inputs", covered, n);
+}
+
 int main(int argc, char** argv) {
   if (argc == 2 && std::strcmp(argv[1], "--digest") == 0) {
     std::printf("core22 aad digest %016llx %016llx %016llx\n", (unsigned long long)mixed_workload_digest(1, nullptr),
@@ -924,6 +1034,8 @@ int main(int argc, char** argv) {
   test_concurrent_tapes();
   test_revision3_hot_path();
   test_revision4_expression_capture();
+  test_patch1_identity_runs_and_zeroing();
+  test_patch1_operands_of_many_runs();
   if (g_fail) { std::printf("%d failures\n", g_fail); return 1; }
   std::printf("core22 aad: all tests passed\n");
   return 0;
