@@ -9,7 +9,7 @@ the ones of docs/core22_rev3_sota/package. Only these differ, and each edit is c
   * build_bench.sh gets a wstiger_v4 target, lib_wstiger.cpp learns the revision number;
   * verify_gates.py tests wstiger_v4 and lists wstiger_v3 with the archived engines;
   * tests/test_aad.cpp is the Rev 4 test. tests/test_negative_controls.cpp comes from the repository:
-    it no longer calls AD::owner_addr(), which Rev 4.2 does not have.
+    it no longer calls AD::owner_addr(), which Rev 4 no longer has since Rev 4.2.
   * on x86-64 the FMA divergence control is built with -mfma. Rev 3's control cannot fire there.
 The Rev 3 manifest does not describe this tree, so it is left out: run Gate 6 with --allow-unfrozen.
 """
@@ -46,7 +46,7 @@ def main():
         shutil.copy2(os.path.join(REPO, *t), os.path.join(d, "wstiger-cpp-kernels", "tests"))
     edit(os.path.join(d, "bench_sota", "src", "lib_wstiger.cpp"), [
         ('  const char* ver = "core22-layout-rev3";\n',
-         '  const char* ver = "core22-layout-rev3";\n#elif QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 2\n  const char* ver = "core22-layout-rev4.2";\n')])
+         '  const char* ver = "core22-layout-rev3";\n#elif QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 3\n  const char* ver = "core22-layout-rev4.3";\n')])
     edit(os.path.join(d, "scripts", "build_bench.sh"), [
         ('ALL="wstiger_v3 ', 'ALL="wstiger_v4 wstiger_v3 '),
         ("""    wstiger_v3)

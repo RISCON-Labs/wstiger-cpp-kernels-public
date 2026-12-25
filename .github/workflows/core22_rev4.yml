@@ -44,7 +44,8 @@ jobs:
           bash "$RUNNER_TEMP/tree/scripts/build_bench.sh" wstiger_v3 wstiger_v4 ref
           python3 -I core22_rev4/bench/same_bits.py "$RUNNER_TEMP/tree" "$RUNNER_TEMP/tree/bench_sota/suites/dev.json" \
             "$RUNNER_TEMP/tree/bench_sota/suites/dev_ext.json" core22_rev4/bench/results/rehearsal_20261225.json \
-            core22_rev4/bench/results/rehearsal_2026122502.json core22_rev4/bench/results/rehearsal_2026122504.json
+            core22_rev4/bench/results/rehearsal_2026122502.json core22_rev4/bench/results/rehearsal_2026122504.json \
+            core22_rev4/bench/results/rehearsal_2026122505.json
       - name: Gradient accuracy of Rev 4
         run: cd "$RUNNER_TEMP/tree" && python3 -I scripts/verify_gates.py --gates 1
       - name: README tables match the archived results

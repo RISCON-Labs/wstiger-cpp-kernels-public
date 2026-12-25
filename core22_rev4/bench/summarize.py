@@ -10,9 +10,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, "results")
-AMD, AMD_41 = (os.path.join(RESULTS, f"x86_epyc7r13_gcc13_rev4.{v}") for v in (2, 1))
-INTEL, INTEL_41 = (os.path.join(RESULTS, f"x86_xeon8488c_gcc13_rev4.{v}") for v in (2, 1))
-PRACTICE, SETS = "gates_rehearsal_2026122504_set{}.json", 6
+NOW, BEFORE = "4.3", "4.2"
+AMD, AMD_BEFORE = (os.path.join(RESULTS, f"x86_epyc7r13_gcc13_rev{v}") for v in (NOW, BEFORE))
+INTEL, INTEL_BEFORE = (os.path.join(RESULTS, f"x86_xeon8488c_gcc13_rev{v}") for v in (NOW, BEFORE))
+PRACTICE, SETS = "gates_rehearsal_2026122505_set{}.json", 6
+REPEAT = "gates_rehearsal_2026122504_set2.json"  # the practice set in which Rev 4.2 missed a pair
 COLS = ["xad_fast", "codipack_jlin", "xad", "adept", "codipack_jidx", "codipack_plin", "stanmath", "codipack_pidx", "cppad"]
 
 
@@ -26,13 +28,13 @@ def pairs(t):
 
 
 def speed_table(folder, previous):
-    """Time of every library over the time of Rev 4.2, with the lower end of the 95% interval.
+    """Time of every library over the time of the current version, with the lower end of the 95% interval.
 
-    Rev 4.1 was timed in another session, in which the whole server may have run faster or slower.
-    Rev 3 was timed in both, so the Rev 4.1 column compares the two versions through Rev 3.
+    The version before was timed in another session, in which the whole server may have run faster or
+    slower. Rev 3 was timed in both, so that column compares the two versions through Rev 3.
     """
     t, before = table("gates_dev_ext.json", folder), table("gates_dev_ext.json", previous)
-    out = ["| Problem | Rev 4.2, ms | Rev 4.1 | Rev 3 | " + " | ".join(f"`{c}`" for c in COLS) + " |", "|---|---:|" + "---:|" * (len(COLS) + 2)]
+    out = [f"| Problem | Rev {NOW}, ms | Rev {BEFORE} | Rev 3 | " + " | ".join(f"`{c}`" for c in COLS) + " |", "|---|---:|" + "---:|" * (len(COLS) + 2)]
     for p, r in t.items():
         v3, v3_before = (x[p]["competitors"]["wstiger_v3"]["speedup"] for x in (t, before))
         cells = [f"{v3 / v3_before:.2f}", f"{v3:.2f}"]
@@ -55,7 +57,7 @@ def practice_sets(folder):
 
 
 def blocks():
-    b = speed_table(AMD, AMD_41) + speed_table(INTEL, INTEL_41)
+    b = speed_table(AMD, AMD_BEFORE) + speed_table(INTEL, INTEL_BEFORE)
     amd, intel = practice_sets(AMD), practice_sets(INTEL)
 
     def cell(v):
@@ -73,6 +75,15 @@ def blocks():
         return f"{sum(x[1] > 1 for x in n)} of {len(n)} pairs and {sum(all(x[1] > 1 for x in v) for v in sets.values())} of {len(sets)} sets"
 
     b.append(f"On AMD, {total(amd)} pass. On Intel, {total(intel)} pass.")
+
+    def repeat(folder):
+        """The missed problem of the old set: Rev 4.3 against its closest library, and the whole set."""
+        v = pairs(table(REPEAT, folder))
+        s, lo, _, c = min(x for x in v if x[2].endswith("T-W2-k0"))
+        return f"{s:.2f} [{lo:.2f}] against `{c}`", f"{sum(x[1] > 1 for x in v)} of {len(v)}"
+
+    (a, a_all), (i, i_all) = repeat(AMD), repeat(INTEL)
+    b.append(f"It is now {a} on AMD and {i} on Intel, and the whole set passes {a_all} pairs on AMD and {i_all} on Intel.")
     return b
 
 

@@ -9,6 +9,7 @@
 // node_id() and sin/cos from one sincos call. `test_aad --digest` prints a bit-level digest of a
 // fixed mixed workload for optimization-level determinism checks.
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <complex>
 #include <cstddef>
@@ -839,7 +840,7 @@ static void test_revision3_hot_path() {
 }
 
 // Layout revision 4: expressions capture each AD operand as a Leaf and copy field by field.
-static_assert(QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 2, "these tests describe layout revision 4, patch 2");
+static_assert(QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 3, "these tests describe layout revision 4, patch 3");
 static void test_revision4_expression_capture() {
   {  // an expression object keeps the operands it was built from, also after they are reassigned
     aad::Tape t;
@@ -1107,6 +1108,95 @@ static void test_patch2_passive_operands_and_handles() {
   }
 }
 
+// Patch 3: wide statements that call a math library function and mix active and passive operands
+// are recorded in place. The reference is the same statement with every operand active.
+[[gnu::noinline]] static AD wide_statement(int shape, const AD* x) {
+  switch (shape) {
+    case 0: return x[0] * exp(x[1] - 0.5 * x[2] * x[2] + x[2] * x[3]);                    // 6 operands
+    case 1: return x[0] * log(x[1]) + x[2] * x[3];                                        // 4
+    case 2: return sin(x[0] * x[1]) * cos(x[2]) - x[3] / (x[4] + 1.5);                    // 5
+    case 3: return x[0] * x[1] * pow(x[2] + x[3], 1.5) + ncdf(x[4]) * x[5];               // 6
+    default: return -(expm1(x[0] * 0.25) * x[1] - sqrt(abs(x[2])) * max(x[3], 0.75)) + x[4] * x[5] * 2.0;  // 6
+  }
+}
+static void test_patch3_wide_mixed_statements() {
+  static constexpr int kOperands[5] = {4, 4, 5, 6, 6};  // distinct operands of each shape
+  static constexpr int kDeps[5][6] = {{1, 1, 3, 1, 0, 0}, {1, 1, 1, 1, 0, 0}, {1, 1, 1, 1, 1, 0}, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1}};
+  constexpr double inf = std::numeric_limits<double>::infinity(), nan = std::numeric_limits<double>::quiet_NaN();
+  static const double kSpecial[] = {0.0, -0.0, 1.0, -1.0, 5e-324, -5e-324, 1e-310, 1e308, -1e308, inf, -inf, nan, 800.0, -800.0};
+  const auto same = [](double a, double b) { return (std::isnan(a) && std::isnan(b)) || bits(a) == bits(b); };
+  Lcg rng{31};
+  for (int i = 0; i < 200000 && g_fail == 0; ++i) {  // the zero-weight rule, on every kind of bit pattern
+    const auto pick = [&] { const uint64_t r = rng.next(); return r % 3 == 0 ? kSpecial[(r >> 8) % std::size(kSpecial)] : std::bit_cast<double>(rng.next() ^ (rng.next() << 32)); };
+    const double w = pick(), p = pick(), want = w == 0.0 ? 0.0 : w * p;
+    CHECK(same(aad::chain_weight(w, p), want), "chain_weight(%a, %a)", w, p);
+  }
+  for (int shape = 0; shape < 5; ++shape)
+    for (int trial = 0; trial < 60 && g_fail == 0; ++trial) {
+      const int n = kOperands[shape];
+      double val[6];
+      for (double& a : val) a = trial < 20 ? 0.25 + rng.u01() : kSpecial[size_t(rng.next() % std::size(kSpecial))];
+      double ref[6] = {}, ref_value = 0.0;
+      for (int mask = (1 << n) - 1; mask >= 0; --mask) {  // all operands active first: the reference
+        aad::Tape t; aad::UseTape u(t);
+        AD x[6], spare = 1.0;
+        if (trial % 4 != 0) t.reserve(64, 64);       // storage and an open identity run: the room test holds,
+        spare.make_input();                          //   so the statement is recorded in place even when all operands are passive
+        for (int i = 0; i < n; ++i) { x[i] = val[i]; if (i % 2 == 0 && (mask >> i & 1)) x[i].make_input(); }
+        if (trial % 3 != 0) (void)t.mark();          // operands of two identity runs
+        for (int i = 1; i < n; i += 2) if (mask >> i & 1) x[i].make_input();
+        if (trial % 3 == 2) (void)t.mark();          // three runs: one operand run is not cached
+        if (trial % 2 == 1) spare.make_input();
+        const size_t nodes = t.nodes(), entries = t.entries();
+        size_t live = 0;
+        for (int i = 0; i < n; ++i) if (mask >> i & 1) live += size_t(kDeps[shape][i]);
+        AD y = wide_statement(shape, x);
+        CHECK(y.active() == (mask != 0) && t.nodes() == nodes + (mask != 0) && t.entries() == entries + live,
+              "shape %d mask %d recorded %zu nodes, %zu dependencies", shape, mask, t.nodes() - nodes, t.entries() - entries);
+        if (mask) { CHECK(t.is_live(y.node(), y.id()), "shape %d mask %d handle", shape, mask); y.adjoint() = 1.0; t.propagate(y.node()); }
+        if (mask == (1 << n) - 1) { ref_value = y.value(); for (int i = 0; i < n; ++i) ref[i] = x[i].adjoint(); }
+        CHECK(same(y.value(), ref_value), "shape %d mask %d value", shape, mask);
+        for (int i = 0; i < n; ++i)
+          if (mask >> i & 1) CHECK(same(x[i].adjoint(), ref[i]), "shape %d mask %d d/dx%d %a, expected %a", shape, mask, i, x[i].adjoint(), ref[i]);
+      }
+    }
+  {  // exact limits: three live dependencies of six operands fit three free slots, not two
+    for (size_t room = 0; room <= 6; ++room) {
+      aad::Tape t(100, 1 + room); aad::UseTape u(t);
+      AD x[4];
+      for (int i = 0; i < 4; ++i) x[i] = 0.5 + 0.1 * i;
+      x[0].make_input();
+      AD a = x[0] * 2.0; x[2] = a;
+      x[0] = 1.25;  // passive again: only x[2], used three times, is live
+      const Snap before = snap(t);
+      if (room >= 3) { AD y = wide_statement(0, x); CHECK(t.entries() == 4 && y.active(), "room %zu rejected", room); }
+      else CHECK(throws_overflow([&] { AD y = wide_statement(0, x); (void)y; }) && snap(t) == before, "room %zu accepted", room);
+    }
+  }
+  {  // stale and foreign operands and a missing tape are rejected before the tape is touched
+    aad::Tape t, other;
+    AD foreign; { aad::UseTape uo(other); foreign = 2.0; foreign.make_input(); }
+    AD x[4] = {1.0, 0.5, 0.25, 0.75};
+    CHECK(!wide_statement(0, x).active(), "passive statement without a tape");
+    {
+      aad::UseTape u(t);
+      x[1].make_input();
+      const auto m = t.mark();
+      const AD dead = x[1] * 2.0;
+      t.rewind(m);
+      const AD y = x[1] * 3.0;
+      const Snap before = snap(t);
+      for (int i = 0; i < 4; ++i)
+        for (const AD& bad : {dead, foreign}) {
+          AD z[4] = {x[0], x[1], x[2], y};
+          z[i] = bad;
+          CHECK(throws_logic([&] { AD r = wide_statement(0, z); (void)r; }) && snap(t) == before, "operand %d: stale or foreign handle accepted", i);
+        }
+    }
+    CHECK(throws_logic([&] { AD r = wide_statement(0, x); (void)r; }), "active operand without a tape");
+  }
+}
+
 int main(int argc, char** argv) {
   if (argc == 2 && std::strcmp(argv[1], "--digest") == 0) {
     std::printf("core22 aad digest %016llx %016llx %016llx\n", (unsigned long long)mixed_workload_digest(1, nullptr),
@@ -1136,6 +1226,7 @@ int main(int argc, char** argv) {
   test_patch1_identity_runs_and_zeroing();
   test_patch1_operands_of_many_runs();
   test_patch2_passive_operands_and_handles();
+  test_patch3_wide_mixed_statements();
   if (g_fail) { std::printf("%d failures\n", g_fail); return 1; }
   std::printf("core22 aad: all tests passed\n");
   return 0;

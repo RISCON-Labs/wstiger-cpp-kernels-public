@@ -99,9 +99,20 @@
 //   * record_slow() skips the storage and index-limit step when the recorder's room test already
 //     holds for the statement (that step would change nothing), and tests the two cached identity
 //     runs in place. A statement with a passive operand takes this path every time.
+//
+// Patch 3 of revision 4 (QC_AAD_LAYOUT_PATCH == 3) shortens two steps. The accepted and rejected
+// handles and every recorded and propagated bit are unchanged.
+//   * A statement of four or more operands that calls a math library function and mixes active and
+//     passive operands is recorded in place, not in record_slow(). Its operands must be passive or
+//     live in one of the two cached identity runs, and the room test must hold; record_slow() still
+//     handles everything else. Narrower statements and statements without a call keep the patch 2
+//     code: there the extra path in the instruction stream cost more than it saved.
+//   * With GCC, the zero-weight rule tests the bits of the incoming weight as an integer. GCC 13 on
+//     x86-64 compiles the floating-point comparison to a branch for NaN plus a conditional move.
 #pragma once
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -113,7 +124,7 @@
 #include <vector>
 
 #define QC_AAD_LAYOUT_REVISION 4
-#define QC_AAD_LAYOUT_PATCH 2
+#define QC_AAD_LAYOUT_PATCH 3
 
 // The statement recorder is forced inline so that the expression object never leaves registers
 // and the thread-local active-tape lookup is hoisted out of user loops; every rejection, growth
@@ -830,7 +841,13 @@ inline Tape::~Tape() {
 // or NaN local partial behind a zero weight records 0.0, never 0 * inf = NaN), else w * p.
 QC_AAD_INLINE double chain_weight(double w, double p) {
   const double m = w * p;
+#if defined(__GNUC__) && !defined(__clang__)
+  // Shifting out the sign bit leaves zero exactly for +0.0 and -0.0 (never for a NaN).
+  const uint64_t b = std::bit_cast<uint64_t>(m);
+  return std::bit_cast<double>((std::bit_cast<uint64_t>(w) << 1) == 0 ? uint64_t{0} : b);
+#else
   return w == 0.0 ? 0.0 : m;
+#endif
 }
 
 template <class E>
@@ -850,6 +867,7 @@ template <> struct Operand<AD> { using type = Leaf; };
 struct Const : Expr<Const> {
   double v;
   static constexpr int kLeaves = 0;
+  static constexpr bool kCalls = false;
   QC_AAD_INLINE explicit Const(double x) : v(x) {}
   QC_AAD_INLINE double value() const { return v; }
   bool active() const { return false; }
@@ -860,6 +878,7 @@ struct Const : Expr<Const> {
   template <class, class> friend struct Un;
   QC_AAD_INLINE bool live_fast(const Tape::Probe&) const { return true; }
   QC_AAD_INLINE bool live_top(uint64_t, uint64_t) const { return true; }
+  QC_AAD_INLINE bool live_or_passive(const Tape::Probe&) const { return true; }
   QC_AAD_INLINE void push_at(double, int32_t*, double*, size_t) const {}
   QC_AAD_INLINE void collect(double, Tape::LeafRec*, size_t) const {}
 };
@@ -867,6 +886,7 @@ struct Const : Expr<Const> {
 class AD : public Expr<AD> {
  public:
   static constexpr int kLeaves = 1;
+  static constexpr bool kCalls = false;
   QC_AAD_INLINE AD() : v_(0.0), id_(0), n_(int64_t(Tape::kPassive)) {}
   QC_AAD_INLINE AD(double x) : v_(x), id_(0), n_(int64_t(Tape::kPassive)) {}  // NOLINT: passive constant
   QC_AAD_INLINE AD(const AD& o) : v_(o.v_), id_(o.id_), n_(o.n_) {}
@@ -951,6 +971,7 @@ class AD : public Expr<AD> {
     return (id_ - pr.top_base) < pr.top_len || (id_ - pr.old_base) < pr.old_len;
   }
   QC_AAD_INLINE bool live_top(uint64_t tb, uint64_t tl) const { return (id_ - tb) < tl; }
+  QC_AAD_INLINE bool live_or_passive(const Tape::Probe& pr) const { return id_ == 0 || live_fast(pr); }
   // Stage this leaf's dependency at a compile-time slot offset (every leaf of the statement is
   // live on the active tape).
   QC_AAD_INLINE void push_at(double w, int32_t* arg, double* par, size_t off) const {
@@ -970,8 +991,8 @@ class AD : public Expr<AD> {
   // Statement recorder, fast path: a tape is active, every leaf is live on it (so every leaf is
   // active and the dependency count equals the compile-time leaf count), and storage, index
   // limits and an identity for the new node are already secured. One combined test selects it.
-  // Anything else hands the leaves (index, identity, chain-rule weight) to record_slow(); the
-  // expression object itself never escapes, so it stays in registers on the fast path.
+  // Anything else (but see patch 3) hands the leaves (index, identity, chain-rule weight) to
+  // record_slow(); the expression object itself never escapes, so it stays in registers on the fast path.
   template <class E>
   QC_AAD_INLINE void assign(const E& e) {
     const double v = e.value();
@@ -1002,6 +1023,30 @@ class AD : public Expr<AD> {
           t->cnt_ = nc;
           set_node(v, Tape::Node(k), tb + tl);
           return;
+        }
+        // Passive and live operands mixed: record the live ones, in operand order, exactly as
+        // record_slow() does. This path is used only where it pays (see patch 3 in the header).
+        if constexpr (kStage >= 4 && E::kCalls) {
+          if (kStage <= Tape::kFastLeafCap && nc <= t->room_key_ && e.live_or_passive(Tape::Probe{tb, tl, t->old_base_, ol})) {
+            int32_t na[kStage];
+            double pa[kStage];
+            e.push_at(1.0, na, pa, 0);
+            size_t w = open;
+            for (size_t j = 0; j < kStage; ++j) {
+              if (na[j] < 0) continue;
+              t->arg_p_[w] = na[j];
+              t->par_p_[w] = pa[j];
+              ++w;
+            }
+            if (w == open) {
+              set_passive(v);
+              return;
+            }
+            t->end_p_[k] = uint32_t(w);
+            t->cnt_ = (uint64_t(w) << 32) | uint64_t(k + 1);
+            set_node(v, Tape::Node(k), tb + tl);
+            return;
+          }
         }
       }
       Tape::LeafRec leaves[kStage];
@@ -1088,6 +1133,7 @@ struct Leaf {
     return false;
   }
   QC_AAD_INLINE bool live_top(uint64_t tb, uint64_t tl) const { return (id - tb) < tl; }
+  QC_AAD_INLINE bool live_or_passive(const Tape::Probe& pr) const { return id == 0 || live_fast(pr); }
   QC_AAD_INLINE void push_at(double w, int32_t* arg, double* par, size_t off) const {
     arg[off] = int32_t(n);
     par[off] = w;
@@ -1102,6 +1148,7 @@ struct Bin : Expr<Bin<L, R, Op>> {
   typename Operand<R>::type r;
   double v;
   static constexpr int kLeaves = L::kLeaves + R::kLeaves;
+  static constexpr bool kCalls = L::kCalls || R::kCalls;
   QC_AAD_INLINE Bin(const L& a, const R& b) : l(a), r(b), v(Op::f(a.value(), b.value())) {}
   QC_AAD_INLINE Bin(const Bin& o) : l(o.l), r(o.r), v(o.v) {}
   Bin& operator=(const Bin&) = default;
@@ -1127,6 +1174,7 @@ struct Bin : Expr<Bin<L, R, Op>> {
     if constexpr (R::kLeaves > 0) ok = ok & r.live_top(tb, tl);
     return ok;
   }
+  QC_AAD_INLINE bool live_or_passive(const Tape::Probe& pr) const { return l.live_or_passive(pr) && r.live_or_passive(pr); }
   // A zero incoming weight is forwarded as an exact 0.0 (never 0 * partial), so an infinite or
   // NaN local partial behind a zero weight records 0.0 instead of NaN.
   QC_AAD_INLINE void push_at(double w, int32_t* arg, double* par, size_t off) const {
@@ -1145,6 +1193,7 @@ struct Un : Expr<Un<A, Op>> {
   typename Operand<A>::type a;
   double v, k, dd;
   static constexpr int kLeaves = A::kLeaves;
+  static constexpr bool kCalls = A::kCalls || Op::kCall;
   // An operation whose value and derivative come from one library call (sin/cos: one sincos
   // call instead of a sin call and a cos call) computes both here; every other operation
   // computes its derivative when the statement is recorded.
@@ -1171,6 +1220,7 @@ struct Un : Expr<Un<A, Op>> {
     if constexpr (A::kLeaves > 0) return a.live_top(tb, tl);
     return true;
   }
+  QC_AAD_INLINE bool live_or_passive(const Tape::Probe& pr) const { return a.live_or_passive(pr); }
   QC_AAD_INLINE void push_at(double w, int32_t* arg, double* par, size_t off) const {
     if constexpr (A::kLeaves > 0) a.push_at(chain_weight(w, deriv()), arg, par, off);
   }
@@ -1199,18 +1249,18 @@ QC_AAD_INLINE void sincos_of(double a, double& s, double& c) {
 #endif
 }
 
-struct OpNeg   { static constexpr bool kJoint = false; static double f(double a, double) { return -a; } static double d(double, double, double) { return -1; } };
-struct OpExp   { static constexpr bool kJoint = false; static double f(double a, double) { return std::exp(a); } static double d(double, double v, double) { return v; } };
-struct OpExpm1 { static constexpr bool kJoint = false; static double f(double a, double) { return std::expm1(a); } static double d(double a, double, double) { return std::exp(a); } };
-struct OpLog   { static constexpr bool kJoint = false; static double f(double a, double) { return std::log(a); } static double d(double a, double, double) { return 1 / a; } };
-struct OpSqrt { static constexpr bool kJoint = false; static double f(double a, double) { return std::sqrt(a); } static double d(double, double v, double) { return 0.5 / v; } };
+struct OpNeg   { static constexpr bool kJoint = false, kCall = false; static double f(double a, double) { return -a; } static double d(double, double, double) { return -1; } };
+struct OpExp   { static constexpr bool kJoint = false, kCall = true; static double f(double a, double) { return std::exp(a); } static double d(double, double v, double) { return v; } };
+struct OpExpm1 { static constexpr bool kJoint = false, kCall = true; static double f(double a, double) { return std::expm1(a); } static double d(double a, double, double) { return std::exp(a); } };
+struct OpLog   { static constexpr bool kJoint = false, kCall = true; static double f(double a, double) { return std::log(a); } static double d(double a, double, double) { return 1 / a; } };
+struct OpSqrt { static constexpr bool kJoint = false, kCall = false; static double f(double a, double) { return std::sqrt(a); } static double d(double, double v, double) { return 0.5 / v; } };
 // kJoint operations produce value and derivative together (Un's constructor calls fd()).
 struct OpSin {
-  static constexpr bool kJoint = true;
+  static constexpr bool kJoint = true, kCall = true;
   QC_AAD_INLINE static void fd(double a, double& v, double& d) { sincos_of(a, v, d); }
 };
 struct OpCos {
-  static constexpr bool kJoint = true;
+  static constexpr bool kJoint = true, kCall = true;
   QC_AAD_INLINE static void fd(double a, double& v, double& d) {
     double s;
     sincos_of(a, s, v);
@@ -1218,14 +1268,14 @@ struct OpCos {
   }
 };
 struct OpPowK {
-  static constexpr bool kJoint = false;
+  static constexpr bool kJoint = false, kCall = true;
   static double f(double a, double k) { return std::pow(a, k); }
   static double d(double a, double, double k) { return k == 0.0 ? 0.0 : k * std::pow(a, k - 1.0); }
 };
-struct OpMaxK { static constexpr bool kJoint = false; static double f(double a, double k) { return a > k ? a : k; } static double d(double a, double, double k) { return a > k ? 1.0 : 0.0; } };
-struct OpAbs  { static constexpr bool kJoint = false; static double f(double a, double) { return std::fabs(a); } static double d(double a, double, double) { return a >= 0 ? 1.0 : -1.0; } };
+struct OpMaxK { static constexpr bool kJoint = false, kCall = false; static double f(double a, double k) { return a > k ? a : k; } static double d(double a, double, double k) { return a > k ? 1.0 : 0.0; } };
+struct OpAbs  { static constexpr bool kJoint = false, kCall = false; static double f(double a, double) { return std::fabs(a); } static double d(double a, double, double) { return a >= 0 ? 1.0 : -1.0; } };
 struct OpNcdf {
-  static constexpr bool kJoint = false;
+  static constexpr bool kJoint = false, kCall = true;
   static constexpr double kInvSqrt2 = 1.0 / std::numbers::sqrt2;
   static constexpr double kInvSqrt2Pi = std::numbers::inv_sqrtpi * kInvSqrt2;
   static double f(double a, double) { return 0.5 * std::erfc(-a * kInvSqrt2); }
