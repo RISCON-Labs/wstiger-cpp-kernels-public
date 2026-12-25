@@ -205,6 +205,11 @@ jobs:
           CXX: ${{ matrix.cxx }}
         run: |
           set -euo pipefail
+          # Clang 18 warns about its own reading of -march=native on CPUs that report AVX10.1
+          # ("invalid feature combination: +avx10.1-256"). That is not a warning about this code.
+          if [[ "$(uname -s)" == Linux && "$CXX" == clang++* ]]; then
+            export CXXFLAGS="-Wno-invalid-feature-combination"
+          fi
           cmake -S . -B build-native -DCMAKE_BUILD_TYPE=Release -DQC_NATIVE=ON -DQC_WERROR=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
           grep -E '"command":.*(-march=native|-mcpu=native).*bench_columnar\.cpp' build-native/compile_commands.json
           cmake --build build-native --parallel 4
