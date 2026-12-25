@@ -46,7 +46,7 @@ def main():
         shutil.copy2(os.path.join(REPO, *t), os.path.join(d, "wstiger-cpp-kernels", "tests"))
     edit(os.path.join(d, "bench_sota", "src", "lib_wstiger.cpp"), [
         ('  const char* ver = "core22-layout-rev3";\n',
-         '  const char* ver = "core22-layout-rev3";\n#elif QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 3\n  const char* ver = "core22-layout-rev4.3";\n')])
+         '  const char* ver = "core22-layout-rev3";\n#elif QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 4\n  const char* ver = "core22-layout-rev4.4";\n')])
     edit(os.path.join(d, "scripts", "build_bench.sh"), [
         ('ALL="wstiger_v3 ', 'ALL="wstiger_v4 wstiger_v3 '),
         ("""    wstiger_v3)
