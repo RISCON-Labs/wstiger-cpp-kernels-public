@@ -1,6 +1,6 @@
 # Core 22 AAD Rev 4
 
-A replacement for `qc/aad.hpp` that makes reverse-mode gradients up to 2.6 times as fast as Rev 3 with GCC on x86-64. The gradients are the same bits as in Rev 3. The current version is 4.3.
+A replacement for `qc/aad.hpp` that makes reverse-mode gradients up to 2.6 times as fast as Rev 3 with GCC on x86-64. The gradients are the same bits as in Rev 3, except in two cases that Rev 3 got wrong (see 4.4 below). The current version is 4.4. The timings on this page are those of 4.3.
 
 | GCC 13.3 | Rev 3 | Rev 4.2 | Rev 4.3 |
 |---|---:|---:|---:|
@@ -39,7 +39,13 @@ Rev 4.3 targets the one kind of new problem on which Rev 4.2 was slightly slower
 
 The 14 development problems hardly change: Rev 4.3 runs them at 0.96 to 1.06 times the speed of Rev 4.2.
 
-All versions accept and reject the same variables as Rev 3, and write the same tape.
+Rev 4.4 corrects three defects that an independent static audit found on 2026-12-25. The first two are also in Rev 3:
+
+- Above 4,294,963,199 dependencies on one tape (about 52 GB) a counter could wrap, and a statement that no longer fit was accepted. It now throws `std::overflow_error`, as documented.
+- The derivative of `pow(x, k)` had the wrong sign for negative `x` when `|k|` was above 2^53 or `k` was -2^53.
+- The operands stored in an expression were public in Rev 4.0 to 4.3, so a program could redirect a derivative by editing them. They are private now.
+
+All versions accept and reject the same variables as Rev 3 and write the same tape, apart from these corrections.
 
 ## Speed on x86-64
 
