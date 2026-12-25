@@ -1,0 +1,63 @@
+# wstiger-cpp-kernels Core 22 AAD, layout revision 2: DEV-scale measurements (Apple M2 Max, macOS arm64, 2026-12-06T15:25:05Z)
+# Build: Apple clang version 21.0.0 (clang-2100.4.1.1); clang++ -std=c++20 -O3 -ffp-contract=off -Wall -Wextra -Werror -Wno-unknown-pragmas (scripts/build_tests.sh in the pre-lock package)
+# These are DEV-scale runs (1,000 and 20,000 paths). The 100,000-path run of docs/bench22_current_m2max.txt was NOT
+# repeated for revision 2 on the development host (local compute rule); that file still records revision 1.
+# Revision provenance (SHA-256 of measured source files):
+#   core22_aad/include/qc/aad.hpp        18a103ec334918d11b9063d163aa63bf0629800a8665f5ef34135495cfaf2f52
+#   core22_aad/include/qc/mc_asian.hpp   5518a250aea8d143649aee802f3bb8dbd002745c35c83772562c26712d20c101
+#   bench/bench_aad.cpp                  ff311cc0436ea1f8111511b9684a763a781a3e442b50c26b82b849fb9c5cb86b
+# Revision 1 on the same host, same flags, same moment (archived header bench_sota/ref/qc_v1, build/baseline/bench_aad): see the last block.
+
+=== ./bench_aad 1000 252 (revision 2) ===
+Asian call, 252 steps, 1000 paths, 505 inputs (spot, 252 vols, 252 rates)
+
+1 thread
+  price only (double)                         13.9 ms   (price 5.043228)
+  price + 505 greeks, AAD statement tape       18.4 ms   1.3x price
+  price + 505 greeks, AAD operation tape       47.9 ms   3.4x price
+  bump and revalue                          7054.3 ms   506x price (estimated, one-sided bumps)
+  tape per path: statement 513 nodes / 1765 entries, operation 2025 nodes / 3277 entries
+  peak live logical tape (1 worker): statement 57.6 KB (alloc 73.8 KB), operation 107.8 KB (alloc 147.5 KB)
+
+12 threads requested, 12 active workers (capped at the path count)
+  price only (double)                          2.8 ms   (price 5.043228)
+  price + 505 greeks, AAD statement tape        4.7 ms   1.7x price
+
+consistency: max |price/greek| difference across tapes/threads = 1.61e-15 (ok)
+delta 0.554094, total vega 21.973385, total rho 23.438908
+
+=== ./bench_aad 20000 252 (revision 2) ===
+Asian call, 252 steps, 20000 paths, 505 inputs (spot, 252 vols, 252 rates)
+
+1 thread
+  price only (double)                        273.6 ms   (price 5.151712)
+  price + 505 greeks, AAD statement tape      354.0 ms   1.3x price
+  price + 505 greeks, AAD operation tape      928.8 ms   3.4x price
+  bump and revalue                        138429.8 ms   506x price (estimated, one-sided bumps)
+  tape per path: statement 2022 nodes / 3782 entries, operation 3533 nodes / 5293 entries
+  peak live logical tape (1 worker): statement 99.9 KB (alloc 147.5 KB), operation 150.1 KB (alloc 196.6 KB)
+
+12 threads requested, 12 active workers (capped at the path count)
+  price only (double)                         43.7 ms   (price 5.151712)
+  price + 505 greeks, AAD statement tape       68.4 ms   1.6x price
+
+consistency: max |price/greek| difference across tapes/threads = 4.11e-15 (ok)
+delta 0.564446, total vega 22.441237, total rho 23.894029
+
+=== ./bench_aad 20000 252 (revision 1, build/baseline/bench_aad) ===
+Asian call, 252 steps, 20000 paths, 505 inputs (spot, 252 vols, 252 rates)
+
+1 thread
+  price only (double)                        280.5 ms   (price 5.151712)
+  price + 505 greeks, AAD statement tape      653.8 ms   2.3x price
+  price + 505 greeks, AAD operation tape      990.1 ms   3.5x price
+  bump and revalue                        141928.4 ms   506x price (estimated, one-sided bumps)
+  tape per path: statement 2022 nodes / 3782 entries, operation 3533 nodes / 5293 entries
+  peak live logical tape (1 worker): statement 126.2 KB (alloc 175.8 KB), operation 193.0 KB (alloc 258.4 KB)
+
+12 threads requested, 12 active workers (capped at the path count)
+  price only (double)                         39.3 ms   (price 5.151712)
+  price + 505 greeks, AAD statement tape      141.2 ms   3.6x price
+
+consistency: max |price/greek| difference across tapes/threads = 4.11e-15 (ok)
+delta 0.564446, total vega 22.441237, total rho 23.894029

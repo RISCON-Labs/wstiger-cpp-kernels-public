@@ -1,0 +1,227 @@
+{
+  "name": "holdout_attempt1_gemini",
+  "description": "Unseen Holdout Attempt 1 drawn deterministically from seed \"core22-holdout-attempt1|S-20261207-3366\" by non-Anthropic Google/Gemini 4 Neon.",
+  "selection_seed": "core22-holdout-attempt1|S-20261207-3366",
+  "auditor": {
+    "organization": "Google / RISCON Labs Independent Audit",
+    "model_or_person": "AGY/Gemini 4 Neon/ddfdb6b3",
+    "date_utc": "2026-12-07T04:36:00Z"
+  },
+  "accuracy": [
+    {
+      "id": "H1-A-W1-k1",
+      "args": {
+        "workload": 1,
+        "kind": 1,
+        "steps": 11,
+        "samples": 20,
+        "spot": 105.0,
+        "strike": 102.0,
+        "vol": 0.24,
+        "rate": 0.045,
+        "maturity": 1.25,
+        "seed": 710101
+      }
+    },
+    {
+      "id": "H1-A-W1-k3",
+      "args": {
+        "workload": 1,
+        "kind": 3,
+        "steps": 14,
+        "samples": 20,
+        "spot": 105.0,
+        "strike": 102.0,
+        "vol": 0.24,
+        "rate": 0.045,
+        "maturity": 1.25,
+        "seed": 710103
+      }
+    },
+    {
+      "id": "H1-A-W2-k0",
+      "args": {
+        "workload": 2,
+        "kind": 0,
+        "dim": 4,
+        "steps": 7,
+        "samples": 14,
+        "rho": 0.45,
+        "maturity": 0.85,
+        "seed": 710105
+      }
+    },
+    {
+      "id": "H1-A-W2-k2",
+      "args": {
+        "workload": 2,
+        "kind": 2,
+        "dim": 5,
+        "steps": 7,
+        "samples": 14,
+        "rho": 0.45,
+        "maturity": 0.85,
+        "seed": 710107
+      }
+    },
+    {
+      "id": "H1-A-W3-k0",
+      "args": {
+        "workload": 3,
+        "kind": 0,
+        "dim": 5,
+        "steps": 36,
+        "obs_every": 6,
+        "samples": 3,
+        "horizon": 1.6,
+        "seed": 710109
+      }
+    },
+    {
+      "id": "H1-A-W3-k2",
+      "args": {
+        "workload": 3,
+        "kind": 2,
+        "dim": 6,
+        "steps": 36,
+        "obs_every": 6,
+        "samples": 3,
+        "horizon": 1.6,
+        "seed": 710111
+      }
+    },
+    {
+      "id": "H1-A-W4-k0",
+      "args": {
+        "workload": 4,
+        "kind": 0,
+        "dim": 7,
+        "hidden": 6,
+        "classes": 4,
+        "samples": 10,
+        "seed": 710113
+      }
+    },
+    {
+      "id": "H1-A-W4-k2",
+      "args": {
+        "workload": 4,
+        "kind": 2,
+        "dim": 36,
+        "samples": 5,
+        "seed": 710115
+      }
+    }
+  ],
+  "timing": [
+    {
+      "id": "H1-T-W1-k1",
+      "args": {
+        "workload": 1,
+        "kind": 1,
+        "steps": 192,
+        "samples": 384,
+        "spot": 105.0,
+        "strike": 102.0,
+        "vol": 0.24,
+        "rate": 0.045,
+        "maturity": 1.25,
+        "seed": 710102
+      }
+    },
+    {
+      "id": "H1-T-W1-k3",
+      "args": {
+        "workload": 1,
+        "kind": 3,
+        "steps": 240,
+        "samples": 384,
+        "spot": 105.0,
+        "strike": 102.0,
+        "vol": 0.24,
+        "rate": 0.045,
+        "maturity": 1.25,
+        "seed": 710104
+      }
+    },
+    {
+      "id": "H1-T-W2-k0",
+      "args": {
+        "workload": 2,
+        "kind": 0,
+        "dim": 7,
+        "steps": 28,
+        "samples": 200,
+        "rho": 0.45,
+        "maturity": 0.85,
+        "seed": 710106
+      }
+    },
+    {
+      "id": "H1-T-W2-k2",
+      "args": {
+        "workload": 2,
+        "kind": 2,
+        "dim": 9,
+        "steps": 28,
+        "samples": 200,
+        "rho": 0.45,
+        "maturity": 0.85,
+        "seed": 710108
+      }
+    },
+    {
+      "id": "H1-T-W3-k0",
+      "args": {
+        "workload": 3,
+        "kind": 0,
+        "dim": 6,
+        "steps": 180,
+        "obs_every": 9,
+        "samples": 4,
+        "horizon": 1.6,
+        "seed": 710110
+      }
+    },
+    {
+      "id": "H1-T-W3-k2",
+      "args": {
+        "workload": 3,
+        "kind": 2,
+        "dim": 8,
+        "steps": 180,
+        "obs_every": 9,
+        "samples": 4,
+        "horizon": 1.6,
+        "seed": 710112
+      }
+    },
+    {
+      "id": "H1-T-W4-k0",
+      "args": {
+        "workload": 4,
+        "kind": 0,
+        "dim": 28,
+        "hidden": 22,
+        "classes": 7,
+        "samples": 112,
+        "seed": 710114
+      }
+    },
+    {
+      "id": "H1-T-W4-k2",
+      "args": {
+        "workload": 4,
+        "kind": 2,
+        "dim": 320,
+        "samples": 12,
+        "seed": 710116
+      }
+    }
+  ],
+  "rounds": 9,
+  "reps": 3,
+  "warmup": 1,
+  "csdir_dirs": 8,
+  "skip_modes": {}
+}

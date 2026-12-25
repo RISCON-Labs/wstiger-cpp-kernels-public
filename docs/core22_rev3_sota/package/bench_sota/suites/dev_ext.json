@@ -1,0 +1,325 @@
+{
+  "name": "dev_ext",
+  "description": "wstiger-cpp-kernels Core 22 AAD DEV-EXT suite: one DEV-size timing problem for EVERY workload kind (14 problems) plus the 14 DEV accuracy problems. Layout revision 3 runs it with --gates 1,3,4,5 as a pre-lock acceptance check (every kind must meet the Gate 5 criterion against every compiled competitor). rounds = 7 (was 3 for revision 2's disclosure-only run): with 3 rounds the percentile bootstrap of 3 paired ratios has a 2.5 % quantile equal to the smallest round, so the interval degenerates; 7 rounds is the DEV suite's value.",
+  "accuracy": [
+    {
+      "id": "A-W1-k0",
+      "args": {
+        "workload": 1,
+        "kind": 0,
+        "steps": 12,
+        "samples": 24,
+        "seed": 101
+      }
+    },
+    {
+      "id": "A-W1-k1",
+      "args": {
+        "workload": 1,
+        "kind": 1,
+        "steps": 9,
+        "samples": 24,
+        "seed": 102
+      }
+    },
+    {
+      "id": "A-W1-k2",
+      "args": {
+        "workload": 1,
+        "kind": 2,
+        "steps": 16,
+        "samples": 24,
+        "seed": 103
+      }
+    },
+    {
+      "id": "A-W1-k3",
+      "args": {
+        "workload": 1,
+        "kind": 3,
+        "steps": 7,
+        "samples": 24,
+        "seed": 104
+      }
+    },
+    {
+      "id": "A-W2-k0",
+      "args": {
+        "workload": 2,
+        "kind": 0,
+        "dim": 4,
+        "steps": 6,
+        "samples": 16,
+        "seed": 201
+      }
+    },
+    {
+      "id": "A-W2-k1",
+      "args": {
+        "workload": 2,
+        "kind": 1,
+        "dim": 5,
+        "steps": 5,
+        "samples": 16,
+        "seed": 202
+      }
+    },
+    {
+      "id": "A-W2-k2",
+      "args": {
+        "workload": 2,
+        "kind": 2,
+        "dim": 3,
+        "steps": 8,
+        "samples": 16,
+        "seed": 203
+      }
+    },
+    {
+      "id": "A-W2-k3",
+      "args": {
+        "workload": 2,
+        "kind": 3,
+        "dim": 4,
+        "steps": 6,
+        "samples": 16,
+        "seed": 204
+      }
+    },
+    {
+      "id": "A-W3-k0",
+      "args": {
+        "workload": 3,
+        "kind": 0,
+        "dim": 4,
+        "steps": 40,
+        "obs_every": 5,
+        "samples": 3,
+        "seed": 301
+      }
+    },
+    {
+      "id": "A-W3-k1",
+      "args": {
+        "workload": 3,
+        "kind": 1,
+        "dim": 5,
+        "steps": 40,
+        "obs_every": 8,
+        "samples": 3,
+        "seed": 302
+      }
+    },
+    {
+      "id": "A-W3-k2",
+      "args": {
+        "workload": 3,
+        "kind": 2,
+        "dim": 6,
+        "steps": 40,
+        "obs_every": 4,
+        "samples": 3,
+        "seed": 303
+      }
+    },
+    {
+      "id": "A-W4-k0",
+      "args": {
+        "workload": 4,
+        "kind": 0,
+        "dim": 6,
+        "hidden": 5,
+        "classes": 3,
+        "samples": 12,
+        "seed": 401
+      }
+    },
+    {
+      "id": "A-W4-k1",
+      "args": {
+        "workload": 4,
+        "kind": 1,
+        "dim": 7,
+        "classes": 4,
+        "samples": 12,
+        "seed": 402
+      }
+    },
+    {
+      "id": "A-W4-k2",
+      "args": {
+        "workload": 4,
+        "kind": 2,
+        "dim": 40,
+        "samples": 6,
+        "seed": 403
+      }
+    }
+  ],
+  "timing": [
+    {
+      "id": "X-W1-k0",
+      "args": {
+        "workload": 1,
+        "kind": 0,
+        "steps": 252,
+        "samples": 512,
+        "seed": 31
+      }
+    },
+    {
+      "id": "X-W1-k1",
+      "args": {
+        "workload": 1,
+        "kind": 1,
+        "steps": 252,
+        "samples": 512,
+        "seed": 32
+      }
+    },
+    {
+      "id": "X-W1-k2",
+      "args": {
+        "workload": 1,
+        "kind": 2,
+        "steps": 126,
+        "samples": 512,
+        "seed": 33
+      }
+    },
+    {
+      "id": "X-W1-k3",
+      "args": {
+        "workload": 1,
+        "kind": 3,
+        "steps": 126,
+        "samples": 512,
+        "seed": 34
+      }
+    },
+    {
+      "id": "X-W2-k0",
+      "args": {
+        "workload": 2,
+        "kind": 0,
+        "dim": 8,
+        "steps": 32,
+        "samples": 128,
+        "seed": 35
+      }
+    },
+    {
+      "id": "X-W2-k1",
+      "args": {
+        "workload": 2,
+        "kind": 1,
+        "dim": 12,
+        "steps": 24,
+        "samples": 64,
+        "seed": 36
+      }
+    },
+    {
+      "id": "X-W2-k2",
+      "args": {
+        "workload": 2,
+        "kind": 2,
+        "dim": 6,
+        "steps": 48,
+        "samples": 128,
+        "seed": 37
+      }
+    },
+    {
+      "id": "X-W2-k3",
+      "args": {
+        "workload": 2,
+        "kind": 3,
+        "dim": 10,
+        "steps": 20,
+        "samples": 128,
+        "seed": 38
+      }
+    },
+    {
+      "id": "X-W3-k0",
+      "args": {
+        "workload": 3,
+        "kind": 0,
+        "dim": 6,
+        "steps": 200,
+        "obs_every": 10,
+        "samples": 4,
+        "seed": 39
+      }
+    },
+    {
+      "id": "X-W3-k1",
+      "args": {
+        "workload": 3,
+        "kind": 1,
+        "dim": 8,
+        "steps": 300,
+        "obs_every": 20,
+        "samples": 4,
+        "seed": 40
+      }
+    },
+    {
+      "id": "X-W3-k2",
+      "args": {
+        "workload": 3,
+        "kind": 2,
+        "dim": 24,
+        "steps": 200,
+        "obs_every": 20,
+        "samples": 4,
+        "seed": 41
+      }
+    },
+    {
+      "id": "X-W4-k0",
+      "args": {
+        "workload": 4,
+        "kind": 0,
+        "dim": 64,
+        "hidden": 48,
+        "classes": 16,
+        "samples": 64,
+        "seed": 42
+      }
+    },
+    {
+      "id": "X-W4-k1",
+      "args": {
+        "workload": 4,
+        "kind": 1,
+        "dim": 96,
+        "classes": 10,
+        "samples": 128,
+        "seed": 43
+      }
+    },
+    {
+      "id": "X-W4-k2",
+      "args": {
+        "workload": 4,
+        "kind": 2,
+        "dim": 1024,
+        "samples": 8,
+        "seed": 44
+      }
+    }
+  ],
+  "rounds": 7,
+  "reps": 3,
+  "warmup": 1,
+  "csdir_dirs": 8,
+  "skip_modes": {
+    "codipack_pidx": [
+      "rewind"
+    ]
+  },
+  "skip_modes_reason": "codipack_pidx/rewind: positional reset on CoDiPack's primal-value reuse-index tape costs 30-70x its own mono mode on these patterns (measured), so it can never be that library's best mode; skipping it only saves wall time.",
+  "rounds_reason": "raised from 3 to 7 before the revision-3 acceptance run (see description); the 3-round revision-3 run is disclosed in REPORT.ko.md"
+}

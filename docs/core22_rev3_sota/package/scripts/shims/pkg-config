@@ -1,0 +1,10 @@
+#!/bin/sh
+# wstiger-cpp-kernels bench_sota: minimal pkg-config stand-in used ONLY to let CppAD's upstream
+# CMake configure step run on a host without pkg-config. It reports a version and answers
+# "module not found" for every query, so CppAD configures with NO optional packages
+# (no eigen/adolc/ipopt/sacado/fadbad/cppadcg/colpack). It never prints flags.
+case "$1" in
+  --version) echo "0.29.2"; exit 0 ;;
+  --atleast-pkgconfig-version) exit 0 ;;
+  *) exit 1 ;;
+esac

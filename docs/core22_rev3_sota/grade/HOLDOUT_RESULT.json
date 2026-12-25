@@ -1,0 +1,49 @@
+{
+ "graded_at_utc": "2026-12-07T06:18:34Z",
+ "locked_at_utc": "2026-12-07T06:12:33Z",
+ "lock_age_hours": 0.1,
+ "directive_18_waiver": true,
+ "manifest_sha256": "57f1185effe6617d462c690512eaa17ab35bb1784485462617a1d44bc84547b7",
+ "manifest_files": 72,
+ "holdout_spec_sha256": "df5c42379afe8389306106df70b525aab5511185d0247ca096fe69d5f996b6ea",
+ "auditor": {
+  "organization": "Google / RISCON Labs Independent Audit",
+  "model_or_person": "AGY/Gemini 4 Neon/ddfdb6b3",
+  "date_utc": "2026-12-07T06:18:00Z"
+ },
+ "verify_gates_exit": 0,
+ "host": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu": "Apple M2 Max",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)"
+ },
+ "gates": {
+  "6": {
+   "name": "Clean build + SHA-256 integrity",
+   "pass": true
+  },
+  "1": {
+   "name": "Gradient accuracy",
+   "pass": true
+  },
+  "2": {
+   "name": "Handle safety & negative controls",
+   "pass": true
+  },
+  "3": {
+   "name": "0-ULP determinism + FMA divergence control",
+   "pass": true
+  },
+  "4": {
+   "name": "Peak tape memory bound",
+   "pass": true
+  },
+  "5": {
+   "name": "Same-hardware speedup vs all competitors",
+   "pass": true
+  }
+ },
+ "holdout_executed": true,
+ "verdict": "SOTA = achieved"
+}

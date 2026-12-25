@@ -1,0 +1,227 @@
+{
+  "name": "holdout_attempt2_gemini",
+  "description": "Unseen Holdout Attempt 2 drawn deterministically from seed \"core22-holdout-attempt2|S-20261207-3430\" by non-Anthropic Google/Gemini 4 Neon. Disjoint from DEV, DEV-EXT, FULL, and spent Attempt 1.",
+  "selection_seed": "core22-holdout-attempt2|S-20261207-3430",
+  "auditor": {
+    "organization": "Google / RISCON Labs Independent Audit",
+    "model_or_person": "AGY/Gemini 4 Neon/ddfdb6b3",
+    "date_utc": "2026-12-07T06:18:00Z"
+  },
+  "accuracy": [
+    {
+      "id": "H2-A-W1-k0",
+      "args": {
+        "workload": 1,
+        "kind": 0,
+        "steps": 10,
+        "samples": 22,
+        "spot": 94.0,
+        "strike": 96.5,
+        "vol": 0.28,
+        "rate": 0.035,
+        "maturity": 0.9,
+        "seed": 820101
+      }
+    },
+    {
+      "id": "H2-A-W1-k3",
+      "args": {
+        "workload": 1,
+        "kind": 3,
+        "steps": 15,
+        "samples": 22,
+        "spot": 94.0,
+        "strike": 96.5,
+        "vol": 0.28,
+        "rate": 0.035,
+        "maturity": 0.9,
+        "seed": 820103
+      }
+    },
+    {
+      "id": "H2-A-W2-k0",
+      "args": {
+        "workload": 2,
+        "kind": 0,
+        "dim": 4,
+        "steps": 6,
+        "samples": 18,
+        "rho": 0.35,
+        "maturity": 1.15,
+        "seed": 820105
+      }
+    },
+    {
+      "id": "H2-A-W2-k1",
+      "args": {
+        "workload": 2,
+        "kind": 1,
+        "dim": 5,
+        "steps": 7,
+        "samples": 18,
+        "rho": 0.35,
+        "maturity": 1.15,
+        "seed": 820107
+      }
+    },
+    {
+      "id": "H2-A-W3-k0",
+      "args": {
+        "workload": 3,
+        "kind": 0,
+        "dim": 5,
+        "steps": 32,
+        "obs_every": 4,
+        "samples": 3,
+        "horizon": 1.35,
+        "seed": 820109
+      }
+    },
+    {
+      "id": "H2-A-W3-k1",
+      "args": {
+        "workload": 3,
+        "kind": 1,
+        "dim": 6,
+        "steps": 32,
+        "obs_every": 4,
+        "samples": 3,
+        "horizon": 1.35,
+        "seed": 820111
+      }
+    },
+    {
+      "id": "H2-A-W4-k0",
+      "args": {
+        "workload": 4,
+        "kind": 0,
+        "dim": 8,
+        "hidden": 6,
+        "classes": 3,
+        "samples": 11,
+        "seed": 820113
+      }
+    },
+    {
+      "id": "H2-A-W4-k2",
+      "args": {
+        "workload": 4,
+        "kind": 2,
+        "dim": 44,
+        "samples": 5,
+        "seed": 820115
+      }
+    }
+  ],
+  "timing": [
+    {
+      "id": "H2-T-W1-k0",
+      "args": {
+        "workload": 1,
+        "kind": 0,
+        "steps": 208,
+        "samples": 416,
+        "spot": 94.0,
+        "strike": 96.5,
+        "vol": 0.28,
+        "rate": 0.035,
+        "maturity": 0.9,
+        "seed": 820102
+      }
+    },
+    {
+      "id": "H2-T-W1-k3",
+      "args": {
+        "workload": 1,
+        "kind": 3,
+        "steps": 240,
+        "samples": 416,
+        "spot": 94.0,
+        "strike": 96.5,
+        "vol": 0.28,
+        "rate": 0.035,
+        "maturity": 0.9,
+        "seed": 820104
+      }
+    },
+    {
+      "id": "H2-T-W2-k0",
+      "args": {
+        "workload": 2,
+        "kind": 0,
+        "dim": 7,
+        "steps": 30,
+        "samples": 224,
+        "rho": 0.35,
+        "maturity": 1.15,
+        "seed": 820106
+      }
+    },
+    {
+      "id": "H2-T-W2-k1",
+      "args": {
+        "workload": 2,
+        "kind": 1,
+        "dim": 8,
+        "steps": 30,
+        "samples": 224,
+        "rho": 0.35,
+        "maturity": 1.15,
+        "seed": 820108
+      }
+    },
+    {
+      "id": "H2-T-W3-k0",
+      "args": {
+        "workload": 3,
+        "kind": 0,
+        "dim": 6,
+        "steps": 190,
+        "obs_every": 10,
+        "samples": 4,
+        "horizon": 1.35,
+        "seed": 820110
+      }
+    },
+    {
+      "id": "H2-T-W3-k1",
+      "args": {
+        "workload": 3,
+        "kind": 1,
+        "dim": 8,
+        "steps": 190,
+        "obs_every": 10,
+        "samples": 4,
+        "horizon": 1.35,
+        "seed": 820112
+      }
+    },
+    {
+      "id": "H2-T-W4-k0",
+      "args": {
+        "workload": 4,
+        "kind": 0,
+        "dim": 30,
+        "hidden": 20,
+        "classes": 6,
+        "samples": 120,
+        "seed": 820114
+      }
+    },
+    {
+      "id": "H2-T-W4-k2",
+      "args": {
+        "workload": 4,
+        "kind": 2,
+        "dim": 360,
+        "samples": 10,
+        "seed": 820116
+      }
+    }
+  ],
+  "rounds": 15,
+  "reps": 5,
+  "warmup": 1,
+  "csdir_dirs": 8,
+  "skip_modes": {}
+}

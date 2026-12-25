@@ -1,0 +1,38 @@
+{
+  "name": "holdout",
+  "description": "TEMPLATE ONLY. A non-Anthropic auditor replaces every problem below with unseen parameter sets (any workload 1-4, any kind, any dimensions/seeds/real parameters accepted by the executables) and must not reuse a DEV or FULL problem. Keys: see GROUND_TRUTH_SPEC.md section 6.",
+  "auditor": {
+    "organization": "<non-Anthropic organization>",
+    "model_or_person": "<grader identity>",
+    "date_utc": "<YYYY-MM-DDTHH:MM:SSZ>"
+  },
+  "accuracy": [
+    {
+      "id": "H-A-1",
+      "args": {
+        "workload": 1,
+        "kind": 0,
+        "steps": 5,
+        "samples": 8,
+        "seed": 0
+      }
+    }
+  ],
+  "timing": [
+    {
+      "id": "H-T-1",
+      "args": {
+        "workload": 1,
+        "kind": 0,
+        "steps": 64,
+        "samples": 64,
+        "seed": 0
+      }
+    }
+  ],
+  "rounds": 15,
+  "reps": 5,
+  "warmup": 1,
+  "csdir_dirs": 8,
+  "skip_modes": {}
+}

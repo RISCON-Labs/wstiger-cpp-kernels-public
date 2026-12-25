@@ -1,0 +1,77 @@
+{
+  "runner": "core22_auditor_grade.py (Gemini 4 Neon supplement)",
+  "started_utc": "2026-12-07T04:44:31Z",
+  "finished_utc": "2026-12-07T04:47:15Z",
+  "loadavg_start": [
+    9.0009765625,
+    9.70556640625,
+    9.87841796875
+  ],
+  "loadavg_end": [
+    12.81201171875,
+    11.45263671875,
+    10.57470703125
+  ],
+  "directive_18_waive_24h": true,
+  "manifest_sha256": "6f428dbd9303ce20ffed7d2c21016bfe29ac14bc640526aa672b31f58f3c8835",
+  "manifest_files": 71,
+  "holdout_spec_sha256": "3ba068de2873a36b92047fc09cdcad0aa9a578562a3f33fa119aa453f193627f",
+  "verify_gates_exit": 1,
+  "locked_all_pass": false,
+  "gates_pass_map": {
+    "6": true,
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false
+  },
+  "supplement_missing_valid_competitors": [],
+  "supplement_competitor_csdir_failures": [],
+  "supplement_ok": true,
+  "failing_gate5_pairs": [
+    {
+      "problem": "H1-T-W1-k1",
+      "lib": "codipack_jlin",
+      "mode": "rewind",
+      "speedup": 1.0116,
+      "ci_lo": 0.9232,
+      "ci_hi": 1.0967
+    },
+    {
+      "problem": "H1-T-W1-k1",
+      "lib": "xad_fast",
+      "mode": "rewind",
+      "speedup": 0.9551,
+      "ci_lo": 0.9074,
+      "ci_hi": 1.0058
+    },
+    {
+      "problem": "H1-T-W3-k2",
+      "lib": "xad_fast",
+      "mode": "rewind",
+      "speedup": 0.9308,
+      "ci_lo": 0.9064,
+      "ci_hi": 0.9536
+    },
+    {
+      "problem": "H1-T-W4-k2",
+      "lib": "xad_fast",
+      "mode": "rewind",
+      "speedup": 0.9701,
+      "ci_lo": 0.9578,
+      "ci_hi": 0.9832
+    }
+  ],
+  "boundary_gate5_pairs": [
+    {
+      "problem": "H1-T-W1-k3",
+      "lib": "xad_fast",
+      "speedup": 1.0897,
+      "ci_lo": 1.0205,
+      "ci_hi": 1.1722
+    }
+  ],
+  "void": false,
+  "verdict": "MISS"
+}
