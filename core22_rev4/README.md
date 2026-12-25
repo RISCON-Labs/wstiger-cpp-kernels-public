@@ -1,6 +1,6 @@
 # Core 22 AAD Rev 4
 
-A replacement for `qc/aad.hpp` that makes reverse-mode gradients up to twice as fast with GCC on x86-64. The gradients are the same bits as in Rev 3. The current version is 4.2.
+A replacement for `qc/aad.hpp` that makes reverse-mode gradients up to 2.6 times as fast as Rev 3 with GCC on x86-64. The gradients are the same bits as in Rev 3. The current version is 4.2.
 
 | GCC 13.3 | Rev 3 | Rev 4.1 | Rev 4.2 |
 |---|---:|---:|---:|
