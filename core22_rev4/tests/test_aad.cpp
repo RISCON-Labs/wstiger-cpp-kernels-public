@@ -840,7 +840,7 @@ static void test_revision3_hot_path() {
 }
 
 // Layout revision 4: expressions capture each AD operand as a Leaf and copy field by field.
-static_assert(QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 3, "these tests describe layout revision 4, patch 3");
+static_assert(QC_AAD_LAYOUT_REVISION == 4 && QC_AAD_LAYOUT_PATCH == 4, "these tests describe layout revision 4, patch 4");
 static void test_revision4_expression_capture() {
   {  // an expression object keeps the operands it was built from, also after they are reassigned
     aad::Tape t;
@@ -1197,6 +1197,60 @@ static void test_patch3_wide_mixed_statements() {
   }
 }
 
+// Patch 4: the room test at the top of the entry range, pow with exponents beyond 2^53, and
+// expressions whose captured operands cannot be edited.
+template <class E> concept OpenOperands = requires(E e) { e.l; } || requires(E e) { e.a; } || requires(E e) { e.n; } || requires(E e) { e.id; };
+static_assert(!OpenOperands<decltype(std::declval<AD&>() * 2.0)> && !OpenOperands<decltype(sin(std::declval<AD&>()))> && !OpenOperands<aad::Leaf>,
+              "a captured operand must not be editable");
+
+static void test_patch4_limits_and_large_exponents() {
+  // The packed sum of the recorder must accept a statement only if its dependencies fit below 2^32.
+  constexpr uint64_t kTop = aad::Tape::kMaxEntries;
+  int accepted_beyond = 0, rejected_in_range = 0;
+  std::vector<uint64_t> sizes = {0, 1, 4095, 4096, uint64_t(1) << 31, kTop - 8193, kTop - 8192, kTop - 8191};
+  for (uint64_t e = kTop - 4100; e <= kTop; ++e) sizes.push_back(e);
+  for (const uint64_t e : sizes) {
+    const uint64_t key = aad::Tape::packed_room_key(e, kTop);
+    for (uint64_t k = 1; k <= aad::Tape::kFastLeafCap; ++k) {
+      for (const uint64_t nodes : {uint64_t(1), uint64_t(aad::Tape::kMaxNodes) - 1}) {
+        const bool pass = ((e << 32) | nodes) + ((k << 32) | 1u) <= key;
+        accepted_beyond += pass && e + k > kTop;
+        rejected_in_range += !pass && e + k <= kTop - aad::Tape::kFastLeafCap;
+      }
+    }
+  }
+  CHECK(accepted_beyond == 0, "%d statements beyond the entry limit pass the room test", accepted_beyond);
+  CHECK(rejected_in_range == 0, "%d statements in the fast range fail the room test", rejected_in_range);
+
+  auto grad1 = [](auto f, double x0) {
+    aad::Tape t; aad::UseTape u(t);
+    AD x = x0; x.make_input();
+    AD y = f(x);
+    y.adjoint() = 1.0; t.propagate_all();
+    return x.adjoint();
+  };
+  // x^k with even k: the derivative at x < 0 is negative for k > 0 and positive for k < 0.
+  for (const double k : {4.0, 1e15, 0x1p53, 0x1p53 + 2, 0x1p54, 0x1p60, -4.0, -1e15, -0x1p53, -0x1p53 - 2, -0x1p54}) {
+    const double d = grad1([k](const AD& x) { return pow(x, k); }, -1.0);
+    CHECK(d == -k, "d/dx pow(x, %g) at -1 is %g", k, d);
+    CHECK(grad1([k](const AD& x) { return pow(x, k); }, 1.0) == k, "d/dx pow(x, %g) at 1", k);
+  }
+  CHECK(grad1([](const AD& x) { return pow(x, 0x1p53 - 1); }, -1.0) == 0x1p53 - 1, "largest odd exponent");
+  CHECK(grad1([](const AD& x) { return pow(x, 0x1p54); }, -0.5) == 0.0, "underflowed power");
+  CHECK(grad1([](const AD& x) { return pow(x, 0x1p54); }, -2.0) == -std::numeric_limits<double>::infinity(), "overflowed power");
+  CHECK(grad1([](const AD& x) { return pow(x, 0x1p54); }, 0.0) == 0.0, "power at zero");
+  // The ends of the range: k * a^(k-1) with odd k - 1.
+  constexpr double kInf = std::numeric_limits<double>::infinity();
+  for (const double k : {0x1p53, 0x1p53 + 2, 0x1p54, 0x1p60}) {
+    CHECK(grad1([k](const AD& x) { return pow(x, k); }, -kInf) == -kInf, "d/dx pow(x, %g) at -infinity", k);
+    CHECK(grad1([k](const AD& x) { return pow(x, k); }, kInf) == kInf, "d/dx pow(x, %g) at infinity", k);
+    CHECK(grad1([k](const AD& x) { return pow(x, k); }, -0.0) == 0.0, "d/dx pow(x, %g) at -0", k);
+    CHECK(grad1([k](const AD& x) { return pow(x, -k); }, -kInf) == 0.0, "d/dx pow(x, %g) at -infinity", -k);
+    CHECK(grad1([k](const AD& x) { return pow(x, -k); }, -0.0) == kInf, "d/dx pow(x, %g) at -0", -k);
+    CHECK(grad1([k](const AD& x) { return pow(x, -k); }, 0.0) == -kInf, "d/dx pow(x, %g) at 0", -k);
+  }
+}
+
 int main(int argc, char** argv) {
   if (argc == 2 && std::strcmp(argv[1], "--digest") == 0) {
     std::printf("core22 aad digest %016llx %016llx %016llx\n", (unsigned long long)mixed_workload_digest(1, nullptr),
@@ -1227,6 +1281,7 @@ int main(int argc, char** argv) {
   test_patch1_operands_of_many_runs();
   test_patch2_passive_operands_and_handles();
   test_patch3_wide_mixed_statements();
+  test_patch4_limits_and_large_exponents();
   if (g_fail) { std::printf("%d failures\n", g_fail); return 1; }
   std::printf("core22 aad: all tests passed\n");
   return 0;

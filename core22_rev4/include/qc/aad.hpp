@@ -109,6 +109,19 @@
 //     code: there the extra path in the instruction stream cost more than it saved.
 //   * With GCC, the zero-weight rule tests the bits of the incoming weight as an integer. GCC 13 on
 //     x86-64 compiles the floating-point comparison to a branch for NaN plus a conditional move.
+//
+// Patch 4 of revision 4 (QC_AAD_LAYOUT_PATCH == 4) corrects three points found by a static audit. For
+// tapes below 4,294,963,199 dependencies and exponents below 2^53 every bit is unchanged.
+//   * The packed counter could wrap in the recorder's room test once a tape held more than
+//     4,294,963,199 dependencies (about 52 GB), so a statement that does not fit was accepted. The
+//     fast path is now off in that range and the exact check of the slow path decides.
+//   * d/dx pow(x, k) had the wrong sign for x < 0 when |k| > 2^53 or k = -2^53, where k - 1 is not a
+//     double and may round to an even number.
+//   * The captured operands of an expression (Leaf, Bin, Un) are private. With public fields a program
+//     could change the node index of a captured operand but not its identity.
+// Not changed, and shared by every reverse mode in double precision: a chain-rule product is formed
+// from the output towards the input, so it can underflow or overflow although the derivative itself
+// is representable, e.g. (((x * 2^600) * 2^600) * 2^-600) * 2^-600.
 #pragma once
 #include <algorithm>
 #include <atomic>
@@ -124,7 +137,7 @@
 #include <vector>
 
 #define QC_AAD_LAYOUT_REVISION 4
-#define QC_AAD_LAYOUT_PATCH 3
+#define QC_AAD_LAYOUT_PATCH 4
 
 // The statement recorder is forced inline so that the expression object never leaves registers
 // and the thread-local active-tape lookup is hoisted out of user loops; every rejection, growth
@@ -161,6 +174,14 @@ class Tape {
   // kMaxEntries / UINT64_MAX limits, which are the defaults). Smaller limits bound tape growth
   // and let tests prove that new_input(), the AD::assign / naive::Var recorder preflight, and
   // clear() enforce their guards before mutating state without huge allocations or 2^64 loops.
+  // Largest statement of the recorder fast path, and the limit its room test compares with for a tape
+  // of `entries` dependencies and `room` usable entry slots (see sync_rooms()). Exposed for tests.
+  static constexpr size_t kFastLeafCap = 4096;
+  static constexpr uint64_t packed_room_key(size_t entries, size_t room) {
+    constexpr size_t cap = kMaxEntries - kFastLeafCap;
+    return entries > cap ? 0 : (uint64_t(std::min(room, cap)) << 32) | uint64_t(0xffffffffu);
+  }
+
   explicit Tape(size_t max_nodes = kMaxNodes, size_t max_entries = kMaxEntries,
                 uint64_t max_clear_epoch = std::numeric_limits<uint64_t>::max())
       : uid_(next_global_uid()),
@@ -660,17 +681,15 @@ class Tape {
   //   c + ((k << 32) | 1) <= room_key_   <=>   entries + k <= entry room
   // (nodes + 1 never carries into the high half). The fast-path entry room is capped
   // kFastLeafCap below 2^32 and statements with more than kFastLeafCap leaves never take the
-  // fast path, so the sum cannot wrap; everything beyond goes to the exact slow path.
+  // fast path, so the sum cannot wrap while the tape holds at most `cap` entries. Above that the
+  // key is 0, which no sum satisfies (its low half is at least 1), and the exact slow path decides.
   // Every operation that changes the node budget differently re-syncs.
-  static constexpr size_t kFastLeafCap = 4096;
   void sync_rooms() const {
     const size_t node_room = std::min(std::min(end_.size(), max_nodes_), top_open_ ? id_room_ : nn());
     const size_t node_budget = node_room > nn() ? node_room - nn() : 0;
     size_t room = std::min(entry_slots(), max_entries_);
     if (room > ne() && room - ne() > node_budget) room = ne() + node_budget;
-    const size_t cap = size_t(std::numeric_limits<uint32_t>::max()) - kFastLeafCap;
-    if (room > cap) room = cap < ne() ? ne() : cap;
-    room_key_ = (uint64_t(room) << 32) | uint64_t(0xffffffffu);
+    room_key_ = packed_room_key(ne(), room);
   }
   void sync_storage() {
     end_p_ = end_.data();
@@ -1119,9 +1138,6 @@ class AD : public Expr<AD> {
 // copy is a block copy, which GCC on x86-64 leaves in the recorder (a string move per nested
 // expression, and 16-byte loads that wait for the 8-byte stores before them).
 struct Leaf {
-  double v;
-  uint64_t id;
-  int64_t n;
   QC_AAD_INLINE Leaf(const AD& x) : v(x.v_), id(x.id_), n(x.n_) {}  // NOLINT: implicit capture
   QC_AAD_INLINE Leaf(const Leaf& o) : v(o.v), id(o.id), n(o.n) {}
   Leaf& operator=(const Leaf&) = default;
@@ -1139,14 +1155,16 @@ struct Leaf {
     par[off] = w;
   }
   QC_AAD_INLINE void collect(double w, Tape::LeafRec* buf, size_t off) const { buf[off] = Tape::LeafRec{id, w, Tape::Node(n)}; }
+
+ private:
+  double v;
+  uint64_t id;
+  int64_t n;
 };
 
 // Binary expression node: holds its operands by value and caches its own value.
 template <class L, class R, class Op>
 struct Bin : Expr<Bin<L, R, Op>> {
-  typename Operand<L>::type l;
-  typename Operand<R>::type r;
-  double v;
   static constexpr int kLeaves = L::kLeaves + R::kLeaves;
   static constexpr bool kCalls = L::kCalls || R::kCalls;
   QC_AAD_INLINE Bin(const L& a, const R& b) : l(a), r(b), v(Op::f(a.value(), b.value())) {}
@@ -1186,12 +1204,14 @@ struct Bin : Expr<Bin<L, R, Op>> {
     if constexpr (L::kLeaves > 0) l.collect(z ? 0.0 : w * Op::dl(l.value(), r.value(), v), buf, off);
     if constexpr (R::kLeaves > 0) r.collect(z ? 0.0 : w * Op::dr(l.value(), r.value(), v), buf, off + size_t(L::kLeaves));
   }
+
+  typename Operand<L>::type l;
+  typename Operand<R>::type r;
+  double v;
 };
 
 template <class A, class Op>
 struct Un : Expr<Un<A, Op>> {
-  typename Operand<A>::type a;
-  double v, k, dd;
   static constexpr int kLeaves = A::kLeaves;
   static constexpr bool kCalls = A::kCalls || Op::kCall;
   // An operation whose value and derivative come from one library call (sin/cos: one sincos
@@ -1227,6 +1247,9 @@ struct Un : Expr<Un<A, Op>> {
   QC_AAD_INLINE void collect(double w, Tape::LeafRec* buf, size_t off) const {
     if constexpr (A::kLeaves > 0) a.collect(w == 0.0 ? 0.0 : w * deriv(), buf, off);
   }
+
+  typename Operand<A>::type a;
+  double v, k, dd;
 };
 
 struct OpAdd { static double f(double a, double b) { return a + b; } static double dl(double, double, double) { return 1; } static double dr(double, double, double) { return 1; } };
@@ -1270,7 +1293,14 @@ struct OpCos {
 struct OpPowK {
   static constexpr bool kJoint = false, kCall = true;
   static double f(double a, double k) { return std::pow(a, k); }
-  static double d(double a, double, double k) { return k == 0.0 ? 0.0 : k * std::pow(a, k - 1.0); }
+  static double d(double a, double v, double k) {
+    if (k == 0.0) return 0.0;
+    // From 2^53 on, k is an even integer and k - 1 may round to an even number. Then the sign has to come
+    // from elsewhere: a^(k-1) is v / a, and at -0 and -infinity it is -|a|^(k-1).
+    if (std::signbit(a) && std::fabs(k) >= 0x1p53 && std::isfinite(k)) [[unlikely]]
+      return a < 0.0 && std::isfinite(a) ? k * (v / a) : -k * std::pow(-a, k - 1.0);
+    return k * std::pow(a, k - 1.0);
+  }
 };
 struct OpMaxK { static constexpr bool kJoint = false, kCall = false; static double f(double a, double k) { return a > k ? a : k; } static double d(double a, double, double k) { return a > k ? 1.0 : 0.0; } };
 struct OpAbs  { static constexpr bool kJoint = false, kCall = false; static double f(double a, double) { return std::fabs(a); } static double d(double a, double, double) { return a >= 0 ? 1.0 : -1.0; } };
