@@ -67,6 +67,13 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
   option(QC_WERROR "Treat warnings as errors on all targets" OFF)
   if(QC_WERROR)
     add_compile_options(-Werror)
+    # Clang 18 warns about its own reading of -march=native on CPUs that report AVX10.1
+    # ("invalid feature combination: +avx10.1-256"). That is not a warning about this code.
+    include(CheckCXXCompilerFlag)
+    check_cxx_compiler_flag(-Wno-error=invalid-feature-combination QC_HAS_WARN_FEATURE_COMBINATION)
+    if(QC_NATIVE AND QC_HAS_WARN_FEATURE_COMBINATION)
+      add_compile_options(-Wno-error=invalid-feature-combination)
+    endif()
   endif()
 
   # Sanitizer builds of tests and benchmarks: ASan+UBSan (-DQC_SANITIZE=ON) or TSan (-DQC_TSAN=ON).
